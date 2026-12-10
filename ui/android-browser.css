@@ -1,0 +1,179 @@
+@font-face {
+  font-family: "Android Roboto";
+  src: url("../assets/fonts/Roboto.ttf") format("truetype");
+  font-weight: 100 900;
+  font-display: swap;
+}
+#android-ui {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  user-select: none;
+  font: 400 16px/1.2 "Android Roboto", Roboto, sans-serif;
+  --ad-surface: #eff2fa;
+  --ad-ink: #202124;
+  --ad-field: #dfe5ef;
+  --ad-field-ink: #262a31;
+  --ad-nav: #f4f4f4;
+  --ad-nav-ink: #38383a;
+}
+#android-ui[data-mode="samsung"] {
+  font-family: SamsungOne, "SamsungOne 400", "Android Roboto", sans-serif;
+  --ad-surface: #fafafa;
+  --ad-ink: #242426;
+  --ad-field: #f0f0f2;
+  --ad-field-ink: #262628;
+  --ad-nav: #fafafa;
+}
+@media (prefers-color-scheme: dark) {
+  #android-ui {
+    --ad-surface: #202124;
+    --ad-ink: #dfe2e6;
+    --ad-field: #35383d;
+    --ad-field-ink: #e6e9f0;
+    --ad-nav: #202124;
+    --ad-nav-ink: #dadbe0;
+  }
+  #android-ui[data-mode="samsung"] {
+    --ad-surface: #17171a;
+    --ad-ink: #ededf0;
+    --ad-field: #2a2a2e;
+    --ad-field-ink: #ececee;
+    --ad-nav: #17171a;
+  }
+}
+#android-ui[hidden], #android-ui [hidden], #android-ui .ad-library,
+#android-ui[data-mode="chrome"] .ad-samsung, #android-ui[data-mode="samsung"] .ad-chrome { display: none !important }
+#android-ui button, #android-ui input {
+  border: 0;
+  padding: 0;
+  margin: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+}
+#android-ui button {
+  display: grid;
+  place-items: center;
+  height: 100%;
+  flex: 0 0 44px;
+  min-width: 0;
+  cursor: pointer;
+}
+#android-ui button:disabled { opacity: .31; cursor: default }
+#android-ui button:active:not(:disabled) { background: color-mix(in srgb,currentColor 10%,transparent); border-radius: 30px }
+#android-ui button:focus-visible { outline: 2px solid #5997f4; outline-offset: -3px; border-radius: 12px }
+#android-ui button svg {
+  display: block;
+  width: 23px;
+  height: 23px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+#android-top, #android-controls, #android-system-nav {
+  position: absolute;
+  left: 0;
+  right: 0;
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+  padding-inline: var(--ad-left) var(--ad-right);
+  pointer-events: auto;
+  app-region: no-drag;
+}
+#android-top {
+  top: var(--ad-status);
+  height: var(--ad-top);
+  background: var(--ad-top-color,var(--ad-surface));
+  color: var(--ad-top-ink,var(--ad-ink));
+}
+#android-location {
+  display: flex;
+  align-items: center;
+  height: min(44px, 85%);
+  margin: 0 2px;
+  min-width: 0;
+  flex: 1;
+  overflow: hidden;
+  border-radius: 40px;
+  background: var(--ad-field);
+  color: var(--ad-field-ink);
+}
+#android-location button { flex-basis: 39px }
+#android-location input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  padding: 0 9px 0 0;
+  outline: none;
+  text-overflow: ellipsis;
+  user-select: text;
+}
+#android-location:focus-within { outline: 2px solid #7da8ec; outline-offset: -2px }
+#android-ui[data-mode="samsung"] #android-top { padding-inline: calc(9px + var(--ad-left)) calc(9px + var(--ad-right)) }
+#android-ui[data-mode="samsung"] #android-location {
+  height: min(42px, 87%);
+  margin: 0;
+  border-radius: 22px;
+}
+#android-ui[data-mode="samsung"] #android-location input:not(:focus) {
+  padding: 0;
+  text-align: center;
+  font-weight: 500;
+}
+#android-ui[data-mode="samsung"] #android-location button { flex-basis: 46px }
+#android-ui[data-mode="samsung"] #android-location svg { width: 21px; height: 21px; stroke-width: 1.7 }
+#android-ui .ad-count {
+  display: grid;
+  place-items: center;
+  height: 19px;
+  min-width: 19px;
+  padding: 0 2px;
+  border: 2px solid currentColor;
+  border-radius: 5px;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1;
+}
+#android-controls {
+  bottom: var(--ad-navigation);
+  height: var(--ad-bottom);
+  justify-content: space-around;
+  background: var(--ad-surface);
+  color: var(--ad-ink);
+  border-top: 1px solid color-mix(in srgb,var(--ad-ink) 11%,transparent);
+}
+#android-controls button { flex: 1 }
+#android-controls svg { width: 23px; height: 23px; stroke-width: 1.65 }
+#android-controls .ad-count { border-width: 1.7px; border-radius: 4px; font-size: 12px }
+#android-system-nav {
+  bottom: 0;
+  height: var(--ad-navigation);
+  justify-content: center;
+  background: var(--ad-nav);
+  color: var(--ad-nav-ink);
+}
+#android-system-nav[data-navigation="buttons"] button { flex: 1; max-width: 140px }
+#android-system-nav[data-navigation="buttons"] svg { width: 21px; height: 21px; stroke-width: 1.9 }
+#android-system-nav[data-navigation="gesture"] button, #android-system-nav[data-navigation="buttons"] .ad-gesture { display: none }
+#android-system-nav[data-navigation="gesture"] { app-region: drag }
+#android-system-nav .ad-gesture {
+  width: 108px;
+  height: 4px;
+  border-radius: 5px;
+  background: var(--ad-nav-ink);
+}
+#android-system-nav[data-side="right"] {
+  inset: 0 0 0 auto;
+  width: var(--ad-navigation-right);
+  height: auto;
+  flex-direction: column-reverse;
+  padding: 0;
+}
+#android-system-nav[data-side="right"] button {
+  width: 100%;
+  max-height: 120px;
+}

@@ -4,12 +4,12 @@ Aplicație desktop pentru Windows 10/11 x64. Fiecare telefon, tabletă, laptop s
 
 ## Instalare și prima lansare
 
-1. Rulează `release/Floating-Device-Preview-Setup-1.0.12-x64.exe`. Instalarea este per utilizator și adaugă scurtături pe Desktop și în Start Menu. Instalatorul conține Electron și resursele aplicației.
+1. Rulează `release/Floating-Device-Preview-Setup-1.1.0-x64.exe`. Instalarea este per utilizator și adaugă scurtături pe Desktop și în Start Menu. Instalatorul conține Electron și resursele aplicației.
 2. Deschide **Floating Device Preview** din Start. Introdu adresa proiectului, alege un profil, finisajul și scala, apoi apasă **Launch Device**. **Launch Desktop + Mobile** deschide două ferestre.
 3. Pornește serverul proiectului prin comanda lui obișnuită. Poți porni dispozitivul și înaintea serverului. După pornirea serverului, folosește **Try again** sau Ctrl+R.
 4. Redeschide terminalul după instalare. Pentru terminalul integrat, repornește și VS Code pentru a moșteni PATH-ul actualizat.
 
-Pentru lansare fără instalare, rulează `release/Floating-Device-Preview-Portable-1.0.12-x64.exe`. Varianta portable păstrează preferințele și cookie-urile în folderul `Floating Device Preview Data` de lângă executabil. Alege un director cu drept de scriere. Poți muta acest folder împreună cu executabilul. Înregistrarea permanentă a CLI-ului și scurtăturile fac parte din installer. Executabilele distribuite local sunt nesemnate digital.
+Pentru lansare fără instalare, rulează `release/Floating-Device-Preview-Portable-1.1.0-x64.exe`. Varianta portable păstrează preferințele și cookie-urile în folderul `Floating Device Preview Data` de lângă executabil. Alege un director cu drept de scriere. Poți muta acest folder împreună cu executabilul. Înregistrarea permanentă a CLI-ului și scurtăturile fac parte din installer. Executabilele distribuite local sunt nesemnate digital.
 
 ## Actualizare automată
 
@@ -23,11 +23,21 @@ Pentru pagini și aplicații servite static, aplicația verifică documentul și
 
 Barele se restrâng la derulare în jos și reapar la derulare în sus. Schimbarea modului redimensionează pagina curentă și păstrează formularul și istoricul. Reîncărcarea trimite serverului identitatea noului browser. Previzualizările folosesc motorul Chromium din aplicația Windows. Meniurile sunt cele ale aplicației, iar butoanele pentru taburi din Chrome lucrează cu ferestrele de previzualizare.
 
+## Telefoane Android
+
+În **Launcher → Device profile**, alege **Google Pixel 9** sau **Samsung Galaxy S24 Ultra** și apasă **Launch Device**. Repetă pentru a ține ambele ferestre deschise pe același site. **Launch Desktop + Mobile** folosește telefonul selectat. Din meniul deschis cu click dreapta poți schimba modelul în antet sau browserul din **Android browser**.
+
+Pixel 9 pornește cu Chrome și navigare prin gesturi. Galaxy S24 Ultra pornește cu Samsung Internet, cu bara de acțiuni jos și navigarea de sistem cu trei butoane. Pe Galaxy poți selecta și Chrome. Modul **Full** ascunde barele browserului. Pentru a testa întregul ecran logic, alege **Full** și dezactivează **Show device frame**.
+
+Aceste profiluri reproduc configurații de afișare specifice. Dimensiunea paginii se modifică la rotire și la restrângerea barelor. Versiunea browserului, zoomul de sistem și preferințele de navigare pot schimba aspectul pe un telefon fizic. Motorul de randare al previzualizării este Chromium din Electron. [Măsurători Pixel 9](https://github.com/easyhooon/windowinsets.info/blob/main/measurements/pixel/pixel-9/testlab-2026-09-28/main-gesture.json) · [Măsurători Galaxy S24 Ultra](https://github.com/easyhooon/windowinsets.info/blob/main/measurements/galaxy-s/galaxy-s24-ultra/recapture-2026-09-28-rotation/main-gesture.json) · [Identificarea Samsung Internet](https://developer.samsung.com/browser/user-agent-string-format.html)
+
 ## CLI
 
 ```powershell
 floating-preview http://localhost:4200
 floating-preview http://localhost:3000 --device iphone
+floating-preview http://localhost:3000 --device pixel-9
+floating-preview http://localhost:3000 --device galaxy-s24-ultra
 floating-preview http://localhost:5173 --device desktop
 floating-preview http://localhost:4200 --both
 floating-preview "http://192.168.1.20:8080/search?a=1&b=2" --device ipad
@@ -68,6 +78,8 @@ Tabelul indică dimensiunea logică a ecranului. Pe un iPhone cu ramă, în port
 | iphone-17-pro | iPhone 17 Pro | 402 × 874 | 3 |
 | iphone-17-pro-max | iPhone 17 Pro Max | 440 × 956 | 3 |
 | iphone-16-pro | iPhone 16 Pro | 402 × 874 | 3 |
+| pixel-9 | Google Pixel 9 | 412 × 923 | 2,625 |
+| galaxy-s24-ultra | Samsung Galaxy S24 Ultra (FHD+) | 384 × 832 | 2,8125 |
 | ipad | iPad Pro 13″ M4 | 1032 × 1376 | 2 |
 | macbook-air | MacBook Air 13,6″ M4, mod Retina 2× nativ | 1280 × 832 | 2 |
 | macbook-pro | MacBook Pro 14,2″ M4 | 1512 × 982 | 2 |
@@ -93,7 +105,7 @@ npm start
 
 Serverul de test funcționează separat de aplicație. Într-un terminal rulează `npm run demo`. În alt terminal rulează `floating-preview http://127.0.0.1:4173 --both`. Pagina afișează dimensiunile, DPR și breakpoint-ul și include un formular, cookie și navigare. Pentru verificarea HMR, scrie o notă și schimbă culoarea din `demo/theme.js` în timp ce serverul Vite rulează. Culoarea se actualizează prin WebSocket și textul tastat rămâne în pagină.
 
-`npm run test:browsers` verifică navigarea, derularea, orientarea și starea paginii la schimbarea modului. `npm run test:windows` pornește un server Vite temporar și verifică ferestrele, inputul prin mouse, mutarea, formularul, HMR, sincronizarea, viewport-urile, DevTools și sesiunile. Pe un sistem cu mai multe monitoare testează și mutarea pe al doilea ecran. `npm run test:phone` verifică prima fereastră deasupra a două fundaluri controlate și scrie capturile în `test-output/`. Testele grafice au nevoie de un desktop Windows deblocat. `npm run package` produce installerul și versiunea portable în `release/`. Prima compilare necesită acces la npm și la pachetele Electron / NSIS. Compilarea CLI folosește compilatorul C# din .NET Framework inclus în Windows. După instalare, Node și npm nu sunt necesare pentru utilizare.
+`npm run test:android` verifică lansarea simultană a telefoanelor, identitatea Android a paginii, barele browserului, rotația și salvarea profilurilor. `npm run test:browsers` verifică navigarea, derularea, orientarea și starea paginii la schimbarea modului. `npm run test:windows` pornește un server Vite temporar și verifică ferestrele, inputul prin mouse, mutarea, formularul, HMR, sincronizarea, viewport-urile, DevTools și sesiunile. Pe un sistem cu mai multe monitoare testează și mutarea pe al doilea ecran. `npm run test:phone` verifică prima fereastră deasupra a două fundaluri controlate și scrie capturile în `test-output/`. Testele grafice au nevoie de un desktop Windows deblocat. `npm run package` produce installerul și versiunea portable în `release/`. Prima compilare necesită acces la npm și la pachetele Electron / NSIS. Compilarea CLI folosește compilatorul C# din .NET Framework inclus în Windows. După instalare, Node și npm nu sunt necesare pentru utilizare.
 
 ## Arhitectură și stocare
 

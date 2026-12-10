@@ -1,7 +1,7 @@
 {
   "name": "floating-device-preview",
   "productName": "Floating Device Preview",
-  "version": "1.0.12",
+  "version": "1.1.0",
   "description": "Independent floating web previews for Windows",
   "author": "Floating Device Preview",
   "private": true,
@@ -14,6 +14,7 @@
     "package": "npm run prepare:windows && npm run build && electron-builder --win nsis --x64 && npm run package:portable",
     "prepare:windows": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/prepare.ps1",
     "test:live-reload": "npm run build && node tests/windows.cjs --live-reload",
+    "test:android": "npm run build && node tests/windows.cjs --android",
     "test:browsers": "npm run build && node tests/windows.cjs --browsers",
     "test:phone": "npm run build && node scripts/electron.cjs dist/probe.js",
     "test:windows": "npm run build && node tests/windows.cjs",

@@ -5,7 +5,7 @@ using System.Linq;
 using System.Text;
 using System.Collections.Generic;
 internal static class FloatingPreview {
-    static readonly string[] Devices = {"iphone","iphone-17-pro","iphone-17-pro-max","iphone-16-pro","ipad","macbook-air","macbook-pro","desktop","custom"};
+    static readonly string[] Devices = {"iphone","iphone-17-pro","iphone-17-pro-max","iphone-16-pro","pixel-9","galaxy-s24-ultra","ipad","macbook-air","macbook-pro","desktop","custom"};
     static void Help() {
         Console.WriteLine("floating-preview URL [--device ID | --both]");
         Console.WriteLine("Devices: " + string.Join(", ", Devices));

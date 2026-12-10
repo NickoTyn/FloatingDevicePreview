@@ -1,6 +1,6 @@
 import { BrowserWindow, View, WebContentsView, screen, nativeTheme, type WebContents } from 'electron';
 import {join} from 'node:path';
-import {browserNames, automaticScale, defaultAutoMinHeight, fitPosition, geometry, iphoneIsland, profiles, normalizeUrl, type DeviceConfig} from './profiles';
+import {browserNames, automaticScale, defaultAutoMinHeight, fitPosition, geometry, profiles, normalizeUrl, type DeviceConfig} from './profiles';
 import {siteView, emulate, setViewport} from './rendering';
 import {LiveReload} from './live-reload';
 import {SafariToolbar} from './safari';
@@ -30,8 +30,9 @@ export class Device {
   private serial=Promise.resolve();
   private nav=0;
   private lastTabCount=0;
+  get browserGroup(){return profiles.find(p=>p.id===this.config.profile)!.platform+'/'+this.config.browserMode;}
   updateTabCount(count:number){
-    if(this.loaded && this.config.browserMode==='chrome' && this.lastTabCount!==count){
+    if(this.loaded && this.config.browserMode!=='full' && this.lastTabCount!==count){
       this.lastTabCount=count;this.win.webContents.send('browser-count',count);
     }
   }
@@ -41,7 +42,8 @@ export class Device {
   private browserLayoutKey='';
   private dimensions(){return geometry(this.config,this.collapsed,this.viewportCover);}
   private trackBrowser(){
-    this.page.webContents.send('browser-track',{enabled:this.dimensions().browserVisible,collapsed:this.collapsed,glass:this.config.browserMode==='safari'});
+    const g=this.dimensions();
+    this.page.webContents.send('browser-track',{enabled:g.browserVisible || (g.platform==='android' && this.config.framed),collapsed:this.collapsed,glass:g.browserMode==='safari'});
   }
   constructor(public config:DeviceConfig,readonly changed:()=>void,readonly committed:(url:string)=>void,readonly popup:(url:string)=>void, public autoMinHeight=defaultAutoMinHeight,autoReload=true) {
     const g=geometry(config);
@@ -115,15 +117,17 @@ export class Device {
     const g=this.dimensions();
     if(!g.systemBounds)return;
     this.island.webContents.send('system-bar',{
-      portrait:g.statusBarInset>0, width:g.w, inset:g.statusBarInset,
-      radius:g.radius, scale:this.config.scale, island:iphoneIsland,
-      background:g.browserMode==='chrome'?(nativeTheme.shouldUseDarkColors?'#202124':'#ffffff'):this.status==='Offline'?'#171e31':(this.themeColor??'#ffffff')
+      platform:g.platform,profileId:g.profileId,portrait:!this.config.rotated,width:g.w,inset:g.statusBarInset,
+      radius:g.radius,scale:this.config.scale,island:g.cutout,framed:this.config.framed,
+      background:g.platform==='android' && g.browserVisible
+        ? (g.browserMode==='samsung'?(nativeTheme.shouldUseDarkColors?'#17171a':'#fafafa'):(this.themeColor??(nativeTheme.shouldUseDarkColors?'#202124':'#eff2fa')))
+        : g.browserMode==='chrome'?(nativeTheme.shouldUseDarkColors?'#202124':'#ffffff'):this.status==='Offline'?'#171e31':(this.themeColor??'#ffffff')
     });
   }
   private paintFrame(){
     if(!this.loaded||this.win.isDestroyed())return;
     const history=this.page.webContents.navigationHistory;
-    const state={config:this.config,g:this.dimensions(),theme:this.themeColor,back:history.canGoBack(),forward:history.canGoForward()};
+    const state={config:this.config,g:this.dimensions(),theme:this.themeColor,back:history.canGoBack(),forward:history.canGoForward(),tabCount:Math.max(1,this.lastTabCount)};
     this.win.webContents.send('frame',{...state,status:this.status,message:this.message});
     if(state.g.browserMode==='safari'){
       this.safari??=new SafariToolbar(this.win,this.page.webContents,()=>{
@@ -138,7 +142,7 @@ export class Device {
     // Only the page rectangle receives native input. The mask remains in screen
     // coordinates so the rounded glass clips the guest without covering the toolbars.
     const rounded=g.scaledRadius>0;
-    const inset=g.browserVisible||!rounded?g.content:{x:0,y:0,width:g.screen.width,height:g.screen.height};
+    const inset=g.platform==='android'||g.browserVisible||!rounded?g.content:{x:0,y:0,width:g.screen.width,height:g.screen.height};
     this.pageArea.setBounds({x:g.screen.x+inset.x,y:g.screen.y+inset.y,width:inset.width,height:inset.height});
     const hasMask=this.pageArea.children.includes(this.glassClip);
     if(!rounded){
@@ -159,7 +163,12 @@ export class Device {
     this.page.setBounds(g.content);
   }
   setBrowserState(collapsed:boolean,viewportCover=this.viewportCover){
-    if(!this.loaded || this.win.isDestroyed() || !this.dimensions().browserVisible)return;
+    if(!this.loaded || this.win.isDestroyed())return;
+    const current=this.dimensions();
+    if(!current.browserVisible){
+      if(current.platform!=='android' || !this.config.framed)return;
+      collapsed=false;
+    }
     if(collapsed===this.collapsed && viewportCover===this.viewportCover)return;
     const coverChanged=this.viewportCover!==viewportCover;
     this.collapsed=collapsed;
@@ -195,7 +204,7 @@ export class Device {
       this.island.setVisible(!!g.systemBounds);
       if(g.systemBounds){
         this.island.setBounds(g.systemBounds);
-        this.island.setBorderRadius(g.statusBarInset ? 0 : Math.round(g.systemBounds.width/2));
+        this.island.setBorderRadius(c.rotated ? Math.round(g.systemBounds.width/2) : 0);
       }
       this.paint();
       await emulate(this.page.webContents,c,g);

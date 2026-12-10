@@ -1,5 +1,5 @@
 const test=require('node:test'),assert=require('node:assert/strict');
-const {normalizeUrl,parseConfig,parseSavedConfig,startScale,automaticScale,validAutoMinHeight,geometry,defaults,profiles}=require('../dist/profiles');
+const {normalizeUrl,parseConfig,parseSavedConfig,startScale,automaticScale,validAutoMinHeight,geometry,defaults,profiles,userAgent}=require('../dist/profiles');
 const {parseLaunch}=require('../dist/cli');
 test('URLs and arbitrary working directories',()=>{
   for(const url of ['localhost:4200','127.0.0.1:8080/a','192.168.1.20:5173','[::1]:4200'])assert.match(normalizeUrl(url),/^http:/);
@@ -54,17 +54,72 @@ test('automatic window height uses logical screen units and fits both work-area 
   for(const v of [0,640,4320])assert.equal(validAutoMinHeight(v),true);
 });
 test('all profiles keep their layout at every display scale',()=>{
-  assert.equal(profiles.length,9);
+  assert.equal(new Set(profiles.map(p=>p.id)).size,profiles.length);
   for(const p of profiles)for(const scale of [.2,.5,.72,1.5])for(const rotated of [false,true]){
     const c=parseConfig({...defaults,profile:p.id,scale,rotated});const g=geometry(c);
     assert.deepEqual([g.w,g.h],rotated?[p.height,p.width]:[p.width,p.height]);
-    const inset=p.family==='phone'&&!rotated?62:0;
+    const inset=p.family==='phone'&&!rotated?(p.android?.statusHeight??62):0;
     assert.equal(g.statusBarInset,inset);
-    assert.equal(g.contentHeight,g.h-inset);
+    assert.equal(g.contentHeight,g.h-inset-g.navigationInset);
     assert.equal(g.content.y,Math.round(inset*scale));
-    assert.equal(g.content.y+g.content.height,g.screen.height);
+    assert.equal(g.content.y+g.content.height,Math.round((g.h-g.navigationInset)*scale));
     const bare=geometry({...c,framed:false});assert.equal(bare.statusBarInset,0);assert.equal(bare.systemBounds,undefined);
     assert.equal(g.screen.width,Math.round(g.w*scale));assert.ok(g.screen.x+g.screen.width<=g.windowWidth);
   }
   for(const patch of [{scale:NaN},{width:1},{color:'__proto__'},{profile:'x'},{top:0}])assert.throws(()=>parseConfig({...defaults,...patch}));
+});
+test('each Android profile uses its supported browsers, logical display density and CLI ID',()=>{
+  const models=[
+    {id:'pixel-9',width:412,height:923,dpr:2.625,browser:'chrome',modes:['full','chrome']},
+    {id:'galaxy-s24-ultra',width:384,height:832,dpr:2.8125,browser:'samsung',modes:['full','samsung','chrome']},
+  ];
+  for(const reference of models){
+    const c=parseConfig({profile:reference.id}),g=geometry(c),p=profiles.find(p=>p.id===c.profile);
+    assert.deepEqual([g.w,g.h,g.dpr],[reference.width,reference.height,reference.dpr]);
+    assert.deepEqual([p.platform,c.browserMode],['android',reference.browser]);
+    assert.deepEqual(p.browserModes,reference.modes);
+    assert.equal(parseConfig({profile:p.id,browserMode:'safari'}).browserMode,reference.browser);
+    assert.deepEqual(parseLaunch(['--device',p.id,'localhost:3000']).ids,[p.id]);
+    for(const mode of reference.modes){
+      assert.equal(parseSavedConfig({...c,browserMode:mode}).browserMode,mode);
+      const ua=userAgent(p,'154.1.2.3',mode);
+      assert.match(ua,/Linux; Android 10; K/);
+      assert.match(ua,/Chrome\/\d+\.0\.0\.0 Mobile Safari/);
+      assert.equal(ua.includes('SamsungBrowser/'),mode==='samsung');
+    }
+  }
+  assert.equal(parseConfig({profile:'pixel-9',browserMode:'samsung'}).browserMode,'chrome');
+  assert.equal(parseConfig({profile:'iphone',browserMode:'samsung'}).browserMode,'full');
+  assert.equal(parseConfig({profile:'ipad',browserMode:'chrome'}).browserMode,'full');
+});
+
+test('Android browser chrome, OS bars and camera leave the expected native content rectangle',()=>{
+  for(const id of ['pixel-9','galaxy-s24-ultra']){
+    const p=profiles.find(p=>p.id===id);
+    for(const mode of p.browserModes)for(const rotated of [false,true])for(const framed of [false,true])for(const scale of [.45,1.25]){
+      const c=parseConfig({profile:id,browserMode:mode,rotated,framed,scale});
+      const g=geometry(c),compact=geometry(c,true),cover=geometry(c,false,true);
+      assert.equal(g.contentWidth,g.w-g.contentLeft-g.contentRight);
+      assert.equal(g.contentHeight,g.h-g.statusBarInset-g.browserTop-g.browserBottom-g.navigationInset);
+      assert.equal(g.content.x+g.content.width,Math.round((g.w-g.contentRight)*scale));
+      assert.equal(g.content.y+g.content.height,Math.round((g.h-g.browserBottom-g.navigationInset)*scale));
+      const system=mode!=='full'||framed;
+      const rightNav=system && rotated && p.android.navigation==='buttons';
+      assert.equal(g.navigationInset,system&&!rightNav?p.android.navigationHeight:0);
+      assert.equal(g.navigationRight,rightNav?p.android.navigationHeight:0);
+      assert.equal(compact.contentHeight-g.contentHeight,g.browserTop+g.browserBottom);
+      assert.equal(g.browserBottom,mode==='samsung'?52:0);
+      assert.equal(g.browserTop,mode==='full'?0:rotated?48:56);
+      assert.equal(g.safeArea.left,0);
+      assert.equal(cover.contentWidth,g.w-g.navigationRight);
+      assert.equal(cover.safeArea.right,0);
+      assert.equal(!!g.systemBounds,system);
+      if(system && rotated){
+        assert.ok(g.contentLeft>=g.cutout.height+g.cutout.top);
+        assert.equal(g.contentRight,g.navigationRight);
+        assert.equal(g.systemBounds.width,Math.round(g.cutout.height*scale));
+        assert.equal(cover.safeArea.left,g.contentLeft);
+      }
+    }
+  }
 });

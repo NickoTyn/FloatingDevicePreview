@@ -24,6 +24,12 @@ function finishAddress(){
   urlField.setCustomValidity('');
 }
 function renderBrowserUI(config,g,theme,back,forward){
+  if(g.platform==='android'){
+    browserUI.hidden=true;
+    browserMode='full';
+    if(document.activeElement===urlField)urlField.blur();
+    return;
+  }
   const nextURL=config.url;
   if(browserMode!==g.browserMode || nextURL!==currentPage)urlField.blur();
   browserMode=g.browserMode;

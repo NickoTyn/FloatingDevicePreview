@@ -26,7 +26,7 @@ function Await-Result([scriptblock]$Check,[string]$Description,[int]$Seconds=55)
   throw "Timed out waiting for $Description"
 }
 if ($Mode -eq 'Portable'){
-  $exe=Join-Path $root 'release\Floating-Device-Preview-Portable-1.0.12-x64.exe'
+  $exe=Join-Path $root 'release\Floating-Device-Preview-Portable-1.1.0-x64.exe'
   $portableDir=Join-Path $env:TEMP ('fdp-portable-'+[guid]::NewGuid().ToString('N'))
   [void][IO.Directory]::CreateDirectory($portableDir)
   $testProfile=Join-Path $portableDir 'Floating Device Preview Data'
@@ -51,7 +51,7 @@ if ($Mode -eq 'Portable'){
   }
   return
 }
-$setup=Join-Path $root 'release\Floating-Device-Preview-Setup-1.0.12-x64.exe'
+$setup=Join-Path $root 'release\Floating-Device-Preview-Setup-1.1.0-x64.exe'
 if($Mode -eq 'Install'){
   $installer=Start-Process -FilePath $setup -ArgumentList '/S' -Wait -PassThru
   if($installer.ExitCode -ne 0){throw "Installer exit $($installer.ExitCode)"}

@@ -4,6 +4,7 @@
   <meta charset="utf-8">
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'">
   <link rel="stylesheet" href="system-bar.css">
+  <link rel="stylesheet" href="android-status.css">
 </head>
 <body>
   <div id="surface" hidden>
@@ -28,8 +29,10 @@
         </svg>
       </div>
     </div>
+    <div class="android-indicators" aria-label="Status bar" hidden></div>
     <div class="pill" aria-label="Dynamic Island"></div>
   </div>
+  <script src="android-status.js"></script>
   <script src="system-bar.js"></script>
   <!-- Windows handles the context menu on this native drag surface. -->
 </body>

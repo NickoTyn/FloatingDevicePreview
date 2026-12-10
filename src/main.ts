@@ -1,7 +1,7 @@
 import {app,BrowserWindow,clipboard,dialog,ipcMain,Menu,nativeTheme,screen,session,type Tray} from 'electron';
 import {join} from 'node:path';
 import {Device,ui,localPrefs,lockLocal} from './device';
-import {browserNames,profiles,parseConfig,defaults,automaticScale,fitPosition,validAutoMinHeight,normalizeUrl,geometry,type DeviceConfig} from './profiles';
+import {browserNames,profiles,parseConfig,automaticScale,fitPosition,validAutoMinHeight,normalizeUrl,geometry,type DeviceConfig} from './profiles';
 import {SettingsStore,label,type Theme} from './settings';
 import {parseLaunch,type LaunchRequest} from './cli';
 import {showDeviceMenu,shortcut,isDeviceMenu,handleDeviceMenu} from './menu';
@@ -9,6 +9,7 @@ import {trusted} from './ipc';
 import {saveScreenshot} from './screenshot';
 import {remotePartition} from './rendering';
 import {createTray} from './tray';
+import {handleAndroidMenu} from './android-menu';
 
 app.setName('Floating Device Preview');
 app.setAppUserModelId('studio.floatingdevice.preview');
@@ -34,15 +35,16 @@ function launchDisplay(position?:DeviceConfig){
   return screen.getDisplayNearestPoint(screen.getCursorScreenPoint());
 }
 function snapshot(){
-  return {profiles,settings:store.data,devices:[...devices.values()].map(d=>({id:d.win.id,...d.config,status:d.status}))};
+  return {profiles,browserNames,settings:store.data,devices:[...devices.values()].map(d=>({id:d.win.id,...d.config,status:d.status}))};
 }
 function publish(){
   if(!store||quitting)return;
   store.data.last=[...devices.values()].map(d=>({...d.config}));store.schedule();
   if(!refresh)refresh=setTimeout(()=>{
     refresh=undefined;
-    const open=[...devices.values()], chromeCount=open.filter(d=>d.config.browserMode==='chrome').length;
-    for(const d of open)d.updateTabCount(chromeCount);
+    const groups=new Map<string,number>();
+    for(const d of devices.values())groups.set(d.browserGroup,(groups.get(d.browserGroup)??0)+1);
+    for(const d of devices.values())d.updateTabCount(groups.get(d.browserGroup)!);
     if(control&&!control.isDestroyed())control.webContents.send('state',snapshot());
   },65);
 }
@@ -115,7 +117,11 @@ function create(raw:unknown,placement:'fresh'|'restore'|'copy'='fresh'):Device{
 function update(d:Device,patch:Record<string,unknown>){
   const previous=d.config.url,oldProfile=d.config.profile;
   const scaleMode=patch.scaleMode??(patch.scale!==undefined?'manual':d.config.scaleMode);
-  const c=parseConfig({...d.config,...patch,scaleMode});
+  const newProfile=profiles.find(p=>p.id===patch.profile);
+  const old=profiles.find(p=>p.id===oldProfile)!;
+  const switchDefaults=newProfile && newProfile.id!==old.id && (newProfile.platform!==old.platform || newProfile.defaultBrowser!==old.defaultBrowser);
+  const browserMode=patch.browserMode??(switchDefaults?(store.data.positions[newProfile.id]?.browserMode??newProfile.defaultBrowser):d.config.browserMode);
+  const c=parseConfig({...d.config,...patch,browserMode,scaleMode});
   const display=screen.getDisplayMatching(d.win.getBounds());
   if(c.scaleMode==='auto')c.scale=automaticScale(c,display,store.data.autoMinHeight);
   Object.assign(d.config,c);
@@ -131,7 +137,7 @@ function action(d:Device,a:string,value?:unknown){
   if(d.win.isDestroyed())return;
   const c=d.config,wc=d.page.webContents,h=wc.navigationHistory;
   switch(a){
-    case 'browser-mode':if(typeof value==='string' && Object.hasOwn(browserNames,value))update(d,{browserMode:value});break;
+    case 'browser-mode':if(profiles.find(p=>p.id===c.profile)?.browserModes.some(mode=>mode===value))update(d,{browserMode:value});break;
     case 'auto-reload':setAutoReload(!store.data.autoReload);break;
     case 'menu-keyboard':showDeviceMenu(d,action,true);break;
     case 'menu':showDeviceMenu(d,action);break;
@@ -157,7 +163,7 @@ function action(d:Device,a:string,value?:unknown){
 function dispatch(request?:LaunchRequest){
   if(!request){showControl();return;}
   for(const id of request.ids){
-    const c=store.data.positions[id]??defaults;
+    const c=store.data.positions[id];
     create({...c,profile:id,url:request.url});
   }
 }
@@ -177,7 +183,8 @@ function registerIPC(){
       if(a==='launch')create(v);
       else if(a==='both'){
         const c=parseConfig(v);
-        for(const id of ['desktop','iphone'])create({...c,profile:id,scaleMode:id===c.profile?c.scaleMode:'auto'});
+        const mobile=profiles.find(p=>p.id===c.profile && p.family==='phone')?.id??'iphone';
+        for(const id of ['desktop',mobile])create({...c,profile:id,scaleMode:id===c.profile?c.scaleMode:'auto'});
       }else if(a==='action'||a==='update'){
         const d=devices.get(v?.id);if(!d)throw Error('This device is closed.');
         if(a==='update')update(d,v.config);
@@ -209,13 +216,19 @@ function registerIPC(){
     }
     const d=[...devices.values()].find(d=>(d.win.webContents===e.sender&&trusted(e,'frame.html'))||(d.island.webContents===e.sender&&trusted(e,'island.html'))||(d.ownsSafariControl(e.sender)&&trusted(e,'safari.html')));
     if(!d)throw Error('Untrusted sender.');
-    if((e.sender===d.win.webContents || d.ownsSafariControl(e.sender)) && d.config.browserMode!=='full'){
+    const androidFrame=e.sender===d.win.webContents && profiles.find(p=>p.id===d.config.profile)?.platform==='android';
+    if(androidFrame){
+      if(a==='android-home'){showControl();return;}
+      if(handleAndroidMenu(d,a,store,publish,()=>action(d,'menu')))return;
+    }
+    const systemAction=androidFrame && d.config.framed && (a==='back' || a==='browser-windows');
+    if((e.sender===d.win.webContents || d.ownsSafariControl(e.sender)) && (d.config.browserMode!=='full' || systemAction)){
       if(a==='safari-press' && typeof v==='boolean' && d.ownsSafariControl(e.sender)){d.pressSafari(e.sender,v);return;}
       if(a==='browser-navigate')return d.load(normalizeUrl(v));
       if(a==='browser-expand'){d.moveSafari(0);d.setBrowserState(false);d.page.webContents.send('browser-track',{enabled:true,collapsed:false});return;}
       if(a==='browser-copy'){clipboard.writeText(d.config.url);return;}
       if(a==='browser-windows'){
-        const phones=[...devices.values()].filter(item=>item.config.browserMode===d.config.browserMode);
+        const phones=[...devices.values()].filter(item=>item.browserGroup===d.browserGroup);
         Menu.buildFromTemplate(phones.map(item=>({label:item.config.url.replaceAll('&','&&'),type:'radio',checked:item===d,click:()=>action(item,'focus')}))).popup({window:d.win});
         return;
       }
@@ -277,7 +290,7 @@ else {
     registerIPC();tray=createTray(icon,showControl);
     nativeTheme.on('updated',()=>{
       control?.setTitleBarOverlay({symbolColor:nativeTheme.shouldUseDarkColors?'#dce4e2':'#343c39'});
-      for(const d of devices.values())if(d.config.browserMode==='chrome')d.paint();
+      for(const d of devices.values())if(d.config.browserMode==='chrome'||d.config.browserMode==='samsung')d.paint();
     });
     const constrain=()=>{for(const d of devices.values()){d.constrain();d.refreshDisplayScale();}publish();};
     screen.on('display-removed',constrain);screen.on('display-metrics-changed',constrain);

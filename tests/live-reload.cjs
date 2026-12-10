@@ -42,7 +42,7 @@ app.whenReady().then(async()=>{
     const origin='http://127.0.0.1:'+server.address().port+'/';
     const control=await until(()=>BrowserWindow.getAllWindows().find(w=>w.title==='Floating Device Preview'),'control');
     const api=(a,v)=>control.webContents.executeJavaScript('studio.call('+JSON.stringify(a)+','+JSON.stringify(v)+')');
-    await until(()=>control.webContents.executeJavaScript("document.getElementById('profile')?.options.length===9"),'settings');
+    await until(()=>control.webContents.executeJavaScript("document.querySelector('#profile option[value=iphone]')!==null"),'settings');
     const settings=()=>api('get');
     const checkbox=()=>control.webContents.executeJavaScript("document.getElementById('auto-reload').click()");
     assert.equal((await settings()).settings.autoReload,true);

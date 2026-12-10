@@ -15,3 +15,73 @@
 #frame-grips .bottom { grid-area: 3 / 1 / 4 / 4 }
 #glass.placeholder { app-region: drag }
 #retry { app-region: no-drag }
+
+.android-shell { display:none }
+#chassis[data-platform="android"] { background:none;box-shadow:none }
+#chassis[data-platform="android"]::before,
+#chassis[data-platform="android"] > .key { display:none }
+#chassis[data-platform="android"] .android-shell {
+  display:block;
+  position:absolute;
+  left:0;top:0;
+  width:var(--portrait-width);height:var(--portrait-height);
+  border-radius:var(--case-radius,var(--outer));
+  transform-origin:top left;
+  --rail:color-mix(in srgb,var(--metal) 65%,#282823);
+  background:linear-gradient(98deg,
+    #282a2b 0%,var(--rail) 1%,color-mix(in srgb,var(--rail),white 33%) 10%,
+    var(--rail) 38%,color-mix(in srgb,var(--rail),white 18%) 66%,var(--rail) 94%,#464746 99%,#282a2b);
+  box-shadow:inset 0 0 0 1px #262625,inset 0 0 0 2px #c7c7c64a,0 1px 3px #0005;
+}
+#chassis.bare .android-shell {display:none}
+#chassis.landscape .android-shell { transform:translateY(var(--portrait-width)) rotate(-90deg) }
+.android-shell::before {
+  content:"";position:absolute;inset:3px;
+  border-radius:calc(var(--case-radius,var(--outer)) - 3px);
+  background:#080909;box-shadow:0 0 0 .8px #111311;
+}
+.android-shell .earpiece {
+  position:absolute;top:4px;left:50%;transform:translateX(-50%);
+  width:16%;height:1.6px;border-radius:4px;
+  background:repeating-linear-gradient(90deg,#181916 0 1px,#383834 1px 1.7px);
+}
+.android-shell .antenna-bands {
+  position:absolute;inset:0;border-radius:inherit;pointer-events:none;
+  --joint:linear-gradient(#30322fcc,#4e504bbb);
+  background:var(--joint) 0 10% / 3px 1.6px,var(--joint) 100% 10% / 3px 1.6px,
+             var(--joint) 0 88% / 3px 1.6px,var(--joint) 100% 88% / 3px 1.6px;
+  background-repeat:no-repeat;
+}
+.android-shell .side-button {
+  position:absolute;left:calc(100% - 1px);width:3.6px;
+  border:.6px solid color-mix(in srgb,var(--rail),black 55%);border-radius:0 2px 2px 0;
+  background:linear-gradient(90deg,var(--rail),color-mix(in srgb,var(--rail),white 30%) 63%,var(--rail));
+}
+[data-profile="pixel-9"] .power {top:27.2%;height:7.8%}
+[data-profile="pixel-9"] .volume {top:39.6%;height:14.3%}
+#chassis[data-profile="galaxy-s24-ultra"] .android-shell {
+  --case-radius:5px;
+  background:linear-gradient(90deg,
+    var(--rail),color-mix(in srgb,var(--rail),white 19%) 1%,
+    color-mix(in srgb,var(--rail),white 42%) 1.55%,var(--rail) 2.45%,
+    color-mix(in srgb,var(--rail),white 9%) 46%,var(--rail) 97.55%,
+    color-mix(in srgb,var(--rail),white 42%) 98.45%,var(--rail) 100%);
+}
+[data-profile="galaxy-s24-ultra"] .android-shell::before {
+  inset:4px 10px;border-radius:2px;background:#090909;
+  box-shadow:0 0 0 1px #353532,0 0 0 1.5px #b4b1a455;
+}
+[data-profile="galaxy-s24-ultra"] .earpiece {top:3.6px;width:13%}
+[data-profile="galaxy-s24-ultra"] .antenna-bands {background-size:9px 1.2px}
+[data-profile="galaxy-s24-ultra"] .volume {top:18.8%;height:12.9%}
+[data-profile="galaxy-s24-ultra"] .power {top:37.5%;height:6.4%}
+
+/* The native status surface and the scaled artwork can round by one physical
+   pixel at different monitor DPIs. The glass behind both has the same tint. */
+#chassis[data-platform="android"] #glass.in-browser:not(.placeholder) {
+  background:var(--android-backing);
+}
+#chassis[data-platform="android"] #glass::before {
+  content:"";position:absolute;inset:0 0 auto;
+  height:var(--android-status-height);background:var(--android-backing);pointer-events:none;
+}

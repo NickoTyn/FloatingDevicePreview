@@ -19,16 +19,22 @@ app.whenReady().then(async()=>{
   const control=await until(()=>BrowserWindow.getAllWindows().find(w=>w.getTitle()==='Floating Device Preview'),'control');
   const run=js=>control.webContents.executeJavaScript(js,true);
   const api=(cmd,value)=>run('studio.call('+JSON.stringify(cmd)+','+JSON.stringify(value)+')');
-  await until(()=>run("document.getElementById('profile')?.options.length===9"),'profiles');
+  await until(()=>run("document.querySelector('#profile option[value=iphone]')!==null"),'profiles');
   await run("document.getElementById('browser-mode').value='safari';document.getElementById('url').value="+JSON.stringify(url)+";document.getElementById('launch-form').requestSubmit()");
   const device=await until(async()=>{const d=(await api('get')).devices[0];return d?.status==='Live'&&d;},'Safari launcher');
   assert.equal(device.browserMode,'safari');
   const win=BrowserWindow.fromId(device.id), frame=win.webContents;
+  const display=screen.getPrimaryDisplay().workArea;
+  win.setPosition(display.x+Math.round(display.width*.5),display.y+70);
+  win.show();win.moveTop();win.focus();
   const area=win.contentView.children.find(v=>v.children.length),mask=area.children[0];
   const guest=mask.children[0].webContents;
   const page=js=>guest.executeJavaScript(js,true);
   const size=async(w,h)=>until(()=>page('innerWidth==='+w+' && innerHeight==='+h),w+'x'+h);
   const edit=config=>api('update',{id:device.id,config});
+  // A loaded guest can still be hidden while Windows attaches its compositor surface.
+  await page("requestAnimationFrame(()=>window.firstTestFrame=true);true");
+  await until(()=>page("!document.hidden && window.firstTestFrame===true"),'first visible Safari frame');
   await size(402,812);
   assert.match(await page('navigator.userAgent'),/Version\/26.*Safari/);
   const bottomInset=()=>page("(()=>{const s=document.createElement('i');s.style.cssText='position:fixed;visibility:hidden;bottom:env(safe-area-inset-bottom)';document.body.append(s);const v=getComputedStyle(s).bottom;s.remove();return v;})()");

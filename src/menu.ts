@@ -19,7 +19,7 @@ function present(){
   const {id,device:d,keyboard}=active,c=d.config,h=d.page.webContents.navigationHistory;
   const profile=profiles.find(p=>p.id===c.profile)!;
   const g=geometry(c);
-  popup.webContents.send('device-menu',{id,keyboard,profile,profiles,mode:c.browserMode,modes:browserNames,
+  popup.webContents.send('device-menu',{id,keyboard,profile,profiles,mode:c.browserMode,modes:Object.fromEntries(profile.browserModes.map(mode=>[mode,browserNames[mode]])),
     url:c.url,scales:scales(d),scale:c.scale,autoScale:c.scaleMode==='auto',orientation:g.w>=g.h?'Landscape':'Portrait',
     top:c.top,framed:c.framed,autoReload:d.liveReload.enabled,back:h.canGoBack(),forward:h.canGoForward()});
 }
@@ -116,7 +116,7 @@ export function handleDeviceMenu(action:string,v:{id?:number;height?:number;top?
   if(action!=='menu-pick' || typeof v.command!=='string')return;
   const d=s.device,cmd=v.command;
   const option=cmd==='profile' && profiles.some(p=>p.id===v.value)
-    || cmd==='browser-mode' && profiles.some(p=>p.id===d.config.profile && p.family==='phone') && typeof v.value==='string' && Object.hasOwn(browserNames,v.value)
+    || cmd==='browser-mode' && profiles.some(p=>p.id===d.config.profile && p.family==='phone' && p.browserModes.some(mode=>mode===v.value))
     || cmd==='scale' && typeof v.value==='number' && scales(d).includes(v.value)
     || cmd==='reset';
   if(!commands.has(cmd) && !option)return;

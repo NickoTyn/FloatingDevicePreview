@@ -1,1 +1,38 @@
-<!doctype html><html><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'"><link rel="stylesheet" href="frame.css"><link rel="stylesheet" href="browser-ui.css"></head><body><main id="chassis"><i class="key k1"></i><i class="key k2"></i><i class="key k3"></i><i class="key k4"></i><section id="glass"><div class="state"><span class="signal">⌁</span><strong id="headline"></strong><small id="address"></small><small id="reason"></small><button id="retry">Try again</button></div><div id="browser-ui" hidden></div></section><i id="stand"></i></main><div id="frame-grips" aria-hidden="true"><i class="top"></i><i class="left"></i><i class="right"></i><i class="bottom"></i></div><script src="browser-ui.js"></script><script src="frame.js"></script><script src="grip.js"></script></body></html>
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'">
+  <link rel="stylesheet" href="frame.css">
+  <link rel="stylesheet" href="browser-ui.css">
+  <link rel="stylesheet" href="android-browser.css">
+  <link rel="stylesheet" href="android-status.css">
+</head>
+<body>
+  <main id="chassis">
+    <i class="key k1"></i><i class="key k2"></i><i class="key k3"></i><i class="key k4"></i>
+    <div class="android-shell" aria-hidden="true">
+      <i class="antenna-bands"></i><i class="earpiece"></i>
+      <i class="side-button volume"></i><i class="side-button power"></i>
+    </div>
+    <section id="glass">
+      <div class="state">
+        <span class="signal">⌁</span><strong id="headline"></strong>
+        <small id="address"></small><small id="reason"></small>
+        <button id="retry">Try again</button>
+      </div>
+      <div id="browser-ui" hidden></div>
+      <div class="android-indicators landscape-indicators" aria-label="Status bar" hidden></div>
+    </section>
+    <i id="stand"></i>
+  </main>
+  <div id="frame-grips" aria-hidden="true">
+    <i class="top"></i><i class="left"></i><i class="right"></i><i class="bottom"></i>
+  </div>
+  <script src="android-status.js"></script>
+  <script src="android-browser.js"></script>
+  <script src="browser-ui.js"></script>
+  <script src="frame.js"></script>
+  <script src="grip.js"></script>
+</body>
+</html>

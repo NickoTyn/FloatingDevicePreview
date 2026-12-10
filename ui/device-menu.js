@@ -90,6 +90,7 @@ studio.on('device-menu',async data=>{
   const url=new URL(data.url);$('host').textContent=url.host+(url.pathname==='/'?'':url.pathname);
   $('url').title='Change URL · '+data.url;$('url').setAttribute('aria-label','Change URL, '+$('host').textContent);
   $('browser').hidden=data.profile.family!=='phone';
+  $('browser').querySelector('span').textContent=data.profile.platform==='android'?'Android browser':'iPhone browser';
   $('browser-value').textContent=data.modes[data.mode];
   $('scale-value').textContent=(data.autoScale?'Auto · ':'')+Math.round(data.scale*100)+'%';
   $('orientation').textContent=data.orientation;

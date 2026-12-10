@@ -27,13 +27,13 @@ const timeout=setTimeout(()=>{log('TIMEOUT');app.exit(3);},100000);
 app.whenReady().then(async()=>{
   try{
     const control=await until(()=>BrowserWindow.getAllWindows().find(w=>w.getTitle()==='Floating Device Preview'),'control');
-    await until(()=>control.webContents.executeJavaScript("document.getElementById('profile')?.options.length===9"),'control UI');
+    await until(()=>control.webContents.executeJavaScript("document.querySelector('#profile option[value=galaxy-s24-ultra]')!==null"),'control UI');
     const run=js=>control.webContents.executeJavaScript(js,true);
     const call=(cmd,value)=>run('studio.call('+JSON.stringify(cmd)+','+(JSON.stringify(value)??'undefined')+')');
     const state=()=>call('get');
     await until(()=>control.isVisible(),'visible Control Center');await run("Promise.all(document.getAnimations().map(a=>a.finished)).then(()=>true)");await pause(450);
     fs.writeFileSync(join(out,'control-center.png'),(await control.webContents.capturePage()).toPNG());
-    pass('Control Center started with all nine profiles');
+    pass('Control Center started with the Android profiles');
     await run("document.getElementById('url').value="+JSON.stringify(url)+";document.getElementById('both').click()");
     const live=await until(async()=>{const rows=(await state()).devices;return rows.length===2&&rows.every(d=>d.status==='Live')&&rows;},'paired launch');
     const mobile=live.find(d=>d.profile==='iphone'),desktop=live.find(d=>d.profile==='desktop');
