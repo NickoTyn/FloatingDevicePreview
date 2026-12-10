@@ -4,37 +4,49 @@
   font-weight: 100 900;
   font-display: swap;
 }
+@font-face {
+  font-family: "Pixel Clock";
+  src: url("../assets/fonts/GoogleSans-Clock.woff2") format("woff2");
+  font-weight: 400 700;
+  unicode-range: U+0030-003A;
+  font-display: swap;
+}
 .android-indicators {
-  position:absolute;
-  inset:0 0 auto;
-  z-index:2;
-  height:var(--bar-height);
-  display:flex;
-  align-items:center;
-  justify-content:space-between;
-  padding-inline:28px 27px;
-  background:var(--bar-tint);
-  color:var(--bar-ink);
-  font:570 15px/1 "Android Roboto", Roboto, sans-serif;
-  font-variant-numeric:tabular-nums;
-  letter-spacing:.1px;
-  pointer-events:none;
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 2;
+  height: var(--bar-height);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-inline: var(--status-padding);
+  color: var(--bar-ink);
+  background: var(--bar-tint);
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
 }
-.android-indicators[hidden] {display:none}
-.android-indicators .connections {display:flex;align-items:center;gap:2px}
-.android-indicators svg {width:15px;height:15px}
-.android-indicators[data-model="pixel-9"] .android-cell {order:-1}
-.android-battery {
-  display:flex;align-items:center;justify-content:center;
-  height:12px;min-width:22px;border-radius:4px;
-  margin-left:2px;background:var(--bar-ink);
+.android-indicators[hidden] { display: none }
+.android-indicators .connections svg { display: block }
+.android-indicators time { white-space: nowrap }
+.android-indicators .android-battery text { fill: var(--bar-tint) }
+.android-indicators[data-model="pixel-9"] {
+  --status-padding: 35px;
+  font: 700 12px/1 "Pixel Clock", "Android Roboto", sans-serif;
 }
-.android-battery b {font:700 9px/1 "Android Roboto",Roboto,sans-serif;letter-spacing:-.3px;color:var(--bar-tint)}
+.android-indicators[data-model="pixel-9"] .android-battery text {
+  font: 700 10px/1 "Pixel Clock", "Android Roboto", sans-serif;
+  letter-spacing: -.35px;
+}
 .android-indicators[data-model="galaxy-s24-ultra"] {
-  padding-inline:12px;
-  font-family:SamsungOne,"SamsungOne 400","Android Roboto",sans-serif;font-size:15px;font-weight:450;
+  --status-padding: 12px;
+  font: 400 15px/1 "One UI Sans", SamsungOne, "SamsungOne 400", "Android Roboto", sans-serif;
 }
-.android-indicators[data-model="galaxy-s24-ultra"] .connections {gap:1px}
-.android-indicators[data-model="galaxy-s24-ultra"] .android-battery {border-radius:8px;min-width:25px;height:13px}
-.android-indicators[data-model="galaxy-s24-ultra"] .android-cell {width:14px}
-.android-indicators.landscape-indicators {right:var(--nav-end,0px);padding-left:max(28px,var(--camera-safe,0px))}
+.android-indicators[data-model="galaxy-s24-ultra"] .android-battery text {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: -.3px;
+}
+.android-indicators.landscape-indicators {
+  right: var(--nav-end, 0px);
+  padding-left: max(var(--status-padding), var(--camera-safe, 0px));
+}

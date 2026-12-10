@@ -14,11 +14,20 @@ function ink(hex) {
   };
   return .2126 * linear(1) + .7152 * linear(3) + .0722 * linear(5) > .179 ? '#000000' : '#ffffff';
 }
+studio.on('hardware-skin', skin => {
+  const camera = skin?.cameraUrl;
+  if (typeof camera === 'string' && /^data:image\/png;base64,[A-Za-z0-9+/]+=*$/.test(camera)) {
+    surface.style.setProperty('--galaxy-camera', 'url("' + camera + '")');
+  } else {
+    surface.style.removeProperty('--galaxy-camera');
+  }
+});
 studio.on('system-bar', ({portrait,width,inset,radius,scale,background,island,platform,profileId}) => {
   const tint = /^#[0-9a-f]{6}$/i.test(background) ? background : '#ffffff';
   surface.className = portrait ? 'portrait' : 'landscape';
   const android=platform==='android';
   surface.classList.toggle('android',android);
+  surface.dataset.model = profileId;
   androidStatus(android && portrait,profileId,tint,inset);
   surface.querySelector('.pill').setAttribute('aria-label',android?'Front camera':'Dynamic Island');
   surface.style.setProperty('--island-top', island.top+'px');

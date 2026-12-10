@@ -20,7 +20,7 @@ export const profiles: Profile[] = [
   { ...iphone, id: 'iphone-16-pro', name: 'iPhone 16 Pro', width: 402, height: 874, dpr: 3 },
   { id:'pixel-9', name:'Google Pixel 9', family:'phone', platform:'android', width:412, height:923, dpr:2.625,
     browserModes:['full','chrome'], defaultBrowser:'chrome',
-    android:{model:'Pixel 9',rim:21,radius:50,statusHeight:66,landscapeStatusHeight:24,navigationHeight:24,navigation:'gesture',cutout:{width:32,height:32,top:17}} },
+    android:{model:'Pixel 9',rim:21,radius:57,statusHeight:66,landscapeStatusHeight:24,navigationHeight:24,navigation:'gesture',cutout:{width:32,height:32,top:17}} },
   // Galaxy's standard FHD+ setting renders at 1080 x 2340 before display upscaling.
   { id:'galaxy-s24-ultra', name:'Samsung Galaxy S24 Ultra', family:'phone', platform:'android', width:384, height:832, dpr:2.8125,
     browserModes:['full','samsung','chrome'], defaultBrowser:'samsung',
@@ -52,7 +52,7 @@ export function normalizeUrl(raw: unknown) {
 export const defaults: DeviceConfig = { browserMode:'full', scaleMode:'auto', profile:'iphone', url:'http://localhost:3000/', scale:0.72, top:true, framed:true, rotated:false, color:'graphite', width:1280, height:800, dpr:1 };
 // Resting cutout in logical screen points, shared by both orientations.
 export const iphoneIsland = {width:126, height:37, top:14} as const;
-export function geometry(c: DeviceConfig, collapsed=false, viewportCover=false) {
+export function geometry(c: DeviceConfig, collapsed=false, viewportCover=false, androidProgress=Number(collapsed)) {
   const p = profiles.find(row => row.id === c.profile)!;
   const custom = p.family === 'custom';
   let w = custom ? c.width : p.width, h = custom ? c.height : p.height;
@@ -77,11 +77,12 @@ export function geometry(c: DeviceConfig, collapsed=false, viewportCover=false) 
       else navigationInset=android.navigationHeight;
     }else if(!c.rotated)statusBarInset=62;
   }
+  const browserFullTop=android&&browserVisible?(c.rotated?48:56):0;
+  const browserFullBottom=android&&browserMode==='samsung'?52:0;
+  const shown=1-Math.max(0,Math.min(1,androidProgress));
   if(android){
-    if(browserVisible && !collapsed){
-      browserTop=c.rotated?48:56;
-      if(browserMode==='samsung')browserBottom=52;
-    }
+    browserTop=Math.round(browserFullTop*shown);
+    browserBottom=Math.round(browserFullBottom*shown);
   }else if(browserMode==='safari'){
     if(c.rotated)browserTop=collapsed?0:64;
     else browserBottom=collapsed?58:98;
@@ -97,12 +98,17 @@ export function geometry(c: DeviceConfig, collapsed=false, viewportCover=false) 
   const contentRight=android?navigationRight:contentLeft;
   const contentWidth=w-contentLeft-contentRight;
   const pageTop=statusBarInset+(browserMode==='safari'?0:browserTop);
-  const pageBottom=navigationInset+(browserMode==='safari'?0:browserBottom);
+  // Chrome's bottom chin retracts on gesture-navigation devices. Cover pages
+  // opt into drawing behind the gesture handle even with the address bar open.
+  const edgeToEdge=android?.navigation==='gesture' && browserMode==='chrome';
+  const navigationReserved=edgeToEdge?(viewportCover?0:Math.round(navigationInset*shown)):navigationInset;
+  const gestureOverlay=navigationReserved<navigationInset;
+  const pageBottom=navigationReserved+(browserMode==='safari'?0:browserBottom);
   const contentHeight=h-pageTop-pageBottom;
   const safeArea={left:viewportCover?landscapeSafe:0,right:viewportCover&&!android?landscapeSafe:0,
-    top:browserMode==='safari'?browserTop:0,bottom:browserMode==='safari'?browserBottom:0};
+    ...(edgeToEdge?{bottomMax:navigationInset}:{}),top:browserMode==='safari'?browserTop:0,bottom:browserMode==='safari'?browserBottom:navigationInset-navigationReserved};
   return { family:p.family,platform:p.platform,profileId:p.id,cutout,w,h,statusBarInset,navigationStyle:android?.navigation,navigationInset,navigationRight,contentLeft,contentRight,contentHeight,contentWidth,
-    safeArea,browserMode,browserTop,browserBottom,landscapeSafe,browserVisible,collapsed,dpr:custom?c.dpr:p.dpr,rim,side,above,below,radius,
+    safeArea,browserMode,browserTop,browserBottom,browserFullTop,browserFullBottom,navigationReserved,gestureOverlay,landscapeSafe,browserVisible,collapsed,dpr:custom?c.dpr:p.dpr,rim,side,above,below,radius,
     windowWidth:n(w+2*(side+rim)),windowHeight:n(h+2*rim+above+below),
     screen:{x,y,width:n(w),height:n(h)}, scaledRadius:n(radius),
     content:{x:n(contentLeft),y:n(pageTop),width:n(w-contentRight)-n(contentLeft),height:n(h-pageBottom)-n(pageTop)},

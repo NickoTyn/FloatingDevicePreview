@@ -9,7 +9,8 @@ import {trusted} from './ipc';
 import {saveScreenshot} from './screenshot';
 import {remotePartition} from './rendering';
 import {createTray} from './tray';
-import {handleAndroidMenu} from './android-menu';
+import {samsungFront} from './samsung-art';
+import {androidMenuSender,handleAndroidMenu,handleAndroidMenuAction} from './android-menu';
 
 app.setName('Floating Device Preview');
 app.setAppUserModelId('studio.floatingdevice.preview');
@@ -171,9 +172,11 @@ function registerIPC(){
   ipcMain.handle('studio',(e,a:unknown,v:any)=>{
     if(typeof a!=='string')throw Error('Invalid command.');
     if(isDeviceMenu(e))return handleDeviceMenu(a,v);
+    if(androidMenuSender(e))return handleAndroidMenuAction(e,a,v);
     if(control&&e.sender===control.webContents&&trusted(e,'control.html')){
       const s=store.data;
       if(a==='get')return snapshot();
+      if(a==='samsung-front')return samsungFront().then(skin=>skin.url).catch(()=>null);
       if(a==='auto-scale'){
         const d=devices.get(v?.id);
         const c=parseConfig({...d?.config,profile:v?.profile,width:v?.width,height:v?.height});
@@ -219,13 +222,13 @@ function registerIPC(){
     const androidFrame=e.sender===d.win.webContents && profiles.find(p=>p.id===d.config.profile)?.platform==='android';
     if(androidFrame){
       if(a==='android-home'){showControl();return;}
-      if(handleAndroidMenu(d,a,store,publish,()=>action(d,'menu')))return;
+      if(handleAndroidMenu(d,a,store,publish,()=>action(d,'menu'),()=>[...devices.values()].filter(item=>item.browserGroup===d.browserGroup)))return;
     }
     const systemAction=androidFrame && d.config.framed && (a==='back' || a==='browser-windows');
     if((e.sender===d.win.webContents || d.ownsSafariControl(e.sender)) && (d.config.browserMode!=='full' || systemAction)){
       if(a==='safari-press' && typeof v==='boolean' && d.ownsSafariControl(e.sender)){d.pressSafari(e.sender,v);return;}
       if(a==='browser-navigate')return d.load(normalizeUrl(v));
-      if(a==='browser-expand'){d.moveSafari(0);d.setBrowserState(false);d.page.webContents.send('browser-track',{enabled:true,collapsed:false});return;}
+      if(a==='browser-expand'){d.moveAndroidControls(0);d.moveSafari(0);d.setBrowserState(false);d.page.webContents.send('browser-track',{enabled:true,collapsed:false});return;}
       if(a==='browser-copy'){clipboard.writeText(d.config.url);return;}
       if(a==='browser-windows'){
         const phones=[...devices.values()].filter(item=>item.browserGroup===d.browserGroup);
@@ -249,6 +252,16 @@ function registerIPC(){
     if(e.senderFrame!==e.sender.mainFrame || typeof value!=='number' || !Number.isFinite(value) || value<0 || value>1)return;
     const device=[...devices.values()].find(d=>d.page.webContents===e.sender);
     device?.moveSafari(value);
+  });
+  ipcMain.on('android-gesture-tone',e=>{
+    if(e.senderFrame!==e.sender.mainFrame)return;
+    const device=[...devices.values()].find(d=>d.page.webContents===e.sender);
+    device?.refreshGestureTone();
+  });
+  ipcMain.on('android-controls-progress',(e,value:unknown)=>{
+    if(e.senderFrame!==e.sender.mainFrame || typeof value!=='number' || !Number.isFinite(value) || value<0 || value>1)return;
+    const d=[...devices.values()].find(d=>d.page.webContents===e.sender);
+    d?.moveAndroidControls(value);
   });
   ipcMain.on('safari-surface-change',e=>{
     if(e.senderFrame!==e.sender.mainFrame)return;

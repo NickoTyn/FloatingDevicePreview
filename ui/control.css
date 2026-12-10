@@ -5,4 +5,22 @@ html,body{height:100%;margin:0}body{display:flex;flex-direction:column;backgroun
 .model[data-profile="pixel-9"]{border-radius:16px;padding:3px}
 .model[data-profile="pixel-9"] .mini-screen{border-radius:12px}
 .model[data-profile="galaxy-s24-ultra"]{border-radius:4px;padding:2px}
-.model[data-profile="galaxy-s24-ultra"] .mini-screen{border-radius:3px}
+.model[data-platform="android"] {
+  border:0;padding:0;border-radius:0;background:none;box-shadow:none;
+  filter:drop-shadow(3px 6px 6px #131c1830);
+}
+.model[data-platform="android"]::before {
+  content:"";position:absolute;inset:0;background:var(--front) center / 100% 100% no-repeat;
+  filter:var(--finish-filter,none);
+}
+.model[data-profile="pixel-9"] {
+  aspect-ratio:1198/2531;--front:url("../assets/frames/pixel-9.webp");
+}
+.model[data-profile="galaxy-s24-ultra"] {
+  aspect-ratio:524/1073;--front:var(--samsung-front,url("../assets/frames/galaxy-s24-ultra.svg"));
+}
+.model[data-platform="android"] .mini-screen {position:absolute;height:auto;border:0}
+.model[data-profile="pixel-9"] .mini-screen {inset:2.29% 5.26% 1.94% 4.59%;border-radius:13.9% / 6.2%}
+.model[data-profile="galaxy-s24-ultra"] .mini-screen {inset:1.68% 4.77% 2.05% 4.2%;border-radius:.63% / .29%}
+.model[data-profile="pixel-9"] .isle {top:1.84%;width:7.77%;height:auto;aspect-ratio:1;background:center / contain url("../assets/frames/pixel-9-camera.png");box-shadow:none}
+.model[data-profile="galaxy-s24-ultra"] .isle {top:1.02%;width:4.69%;height:auto;aspect-ratio:1;box-shadow:none}

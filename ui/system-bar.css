@@ -71,13 +71,16 @@ html, body {
 }
 .landscape #indicators { display: none }
 .landscape .pill { inset: 0; width: 100%; height: 100% }
-#surface.android #indicators {display:none}
-#surface.android .pill {
-  z-index:3;
-  background:radial-gradient(circle at 54% 44%,#111522 0%,#080b13 19%,#050506 29%,#020202 55%,#090a0b 83%,#17181a 100%);
-  box-shadow:inset 0 0 .9px 1px #080809;
+#surface.android #indicators { display: none }
+#surface.android .pill { z-index: 3 }
+#surface[data-model="pixel-9"] .pill {
+  background: url("../assets/frames/pixel-9-camera.png") center / 100% 100% no-repeat;
 }
-#surface.android .pill::after {
-  content:"";position:absolute;left:46%;top:38%;width:14%;height:12%;border-radius:50%;
-  background:#28304460;
+#surface[data-model="galaxy-s24-ultra"] .pill {
+  background:
+    var(--galaxy-camera, none) center / 100% 100% no-repeat,
+    radial-gradient(ellipse 14% 18% at 39% 40%, #4c6789 0%, #233952 27%, #102029 62%, transparent 100%),
+    radial-gradient(ellipse 13% 14% at 62% 62%, #39366b 0%, #191c3b 42%, transparent 100%),
+    radial-gradient(circle, #07090a 31%, #0c0d0e 56%, #060607 66%, #000 78%, #181717 95%, #343130);
 }
+#surface.android.landscape .pill { transform: rotate(-90deg) }

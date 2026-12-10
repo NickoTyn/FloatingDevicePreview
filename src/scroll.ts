@@ -4,6 +4,8 @@ let tracking=false, compact=false, cover=false, anchor=0, previousLimit=0;
 let metaObserver:MutationObserver|undefined;
 let glass=false,glassTimer:ReturnType<typeof setTimeout>|undefined;
 let scrollProgress=0, lastDirection=1, lastTone=0;
+let androidTravel=0, androidRendered=0, animationFrame=0, lastFrame=0;
+let scrollLimits=new WeakMap<Element,number>();
 let release:ReturnType<typeof setTimeout>|undefined;
 let scrollOffsets=new WeakMap<Element,number>();
 function glassChanged(){
@@ -17,35 +19,53 @@ let touching=false;
 window.addEventListener('touchstart',()=>{touching=true;clearTimeout(release);},{capture:true,passive:true});
 function endTouch(event:TouchEvent){
   touching=event.touches.length>0;
-  if(glass && !touching){clearTimeout(release);release=setTimeout(finishGesture,110);}
+  if((glass || androidTravel) && !touching){clearTimeout(release);release=setTimeout(finishGesture,110);}
 }
 window.addEventListener('touchend',endTouch,{capture:true,passive:true});
 window.addEventListener('touchcancel',endTouch,{capture:true,passive:true});
 function reportProgress(value:number){
-  scrollProgress=value;ipcRenderer.send('safari-progress',value);
+  scrollProgress=value;
+  if(!androidTravel){ipcRenderer.send('safari-progress',value);return;}
+  if(animationFrame)return;
+  lastFrame=performance.now();
+  function draw(now:number){
+    const distance=scrollProgress-androidRendered;
+    const step=matchMedia('(prefers-reduced-motion: reduce)').matches?1:Math.max(.06,(now-lastFrame)/115);
+    androidRendered+=Math.sign(distance)*Math.min(step,Math.abs(distance));
+    ipcRenderer.send('android-controls-progress',androidRendered);
+    lastFrame=now;
+    animationFrame=Math.abs(androidRendered-scrollProgress)>.001?requestAnimationFrame(draw):0;
+  }
+  animationFrame=requestAnimationFrame(draw);
 }
 function finishGesture(){
-  if(!glass || !tracking)return;
+  if(!(glass || androidTravel) || !tracking)return;
   const next=scrollProgress>=(lastDirection>0 ? .36 : .64);
   reportProgress(Number(next));
   if(next!==compact){compact=next;reportBrowser();}
 }
 window.addEventListener('scroll',event=>{
-  if(!tracking || !glass)return;
+  if(!tracking || !(glass || androidTravel))return;
   const root=document.scrollingElement;
   const scroller=event.target===document?root:event.target;
   if(!(scroller instanceof Element))return;
   const y=Math.max(0,scroller.scrollTop),previous=scrollOffsets.get(scroller)??0;
   scrollOffsets.set(scroller,y);
   const delta=y-previous;
-  if(!delta)return;
+  const limit=Math.max(0,scroller.scrollHeight-scroller.clientHeight);
+  const oldLimit=scrollLimits.get(scroller);
+  scrollLimits.set(scroller,limit);
+  if(!delta || (delta<0 && oldLimit!==undefined && limit<oldLimit && y>=limit-1))return;
   lastDirection=Math.sign(delta);
-  reportProgress(y===0?0:Math.min(1,Math.max(0,scrollProgress+delta/92)));
+  reportProgress(y===0?0:Math.min(1,Math.max(0,scrollProgress+delta/(androidTravel||92))));
   glassChanged();
   clearTimeout(release);
   if(!touching)release=setTimeout(finishGesture,110);
 },{capture:true,passive:true});
-window.addEventListener('scrollend',glassChanged,{capture:true,passive:true});
+window.addEventListener('scrollend',()=>{
+  glassChanged();
+  if(androidTravel && (cover || scrollProgress>0))ipcRenderer.send('android-gesture-tone');
+},{capture:true,passive:true});
 function viewportCover(){
   const metas=Array.from(document.querySelectorAll<HTMLMetaElement>('meta[name="viewport" i]'));
   return metas.some(meta=>/(?:^|[,;\s])viewport-fit\s*=\s*cover(?:$|[,;\s])/i.test(meta.content));
@@ -53,12 +73,15 @@ function viewportCover(){
 function reportBrowser(){
   ipcRenderer.send('browser-state',compact,cover);
 }
-ipcRenderer.on('browser-track',(_event,state:{enabled:boolean;collapsed:boolean;glass?:boolean})=>{
-  const modeChanged=state.glass!==undefined && state.glass!==glass;
+ipcRenderer.on('browser-track',(_event,state:{enabled:boolean;collapsed:boolean;glass?:boolean;androidTravel?:number;progress?:number})=>{
+  const modeChanged=(state.glass!==undefined && state.glass!==glass) || (state.androidTravel!==undefined && state.androidTravel!==androidTravel);
+  androidTravel=state.androidTravel??androidTravel;
+  cancelAnimationFrame(animationFrame);animationFrame=0;
   if(state.glass!==undefined)glass=state.glass;
   clearTimeout(release);
-  scrollProgress=Number(state.collapsed);
-  if(modeChanged || !tracking){scrollOffsets=new WeakMap();}
+  scrollProgress=androidTravel?(state.progress??Number(state.collapsed)):Number(state.collapsed);
+  androidRendered=scrollProgress;
+  if(modeChanged || !tracking){scrollOffsets=new WeakMap();scrollLimits=new WeakMap();}
   if(document.scrollingElement)scrollOffsets.set(document.scrollingElement,document.scrollingElement.scrollTop);
   compact=state.collapsed;
   if(tracking===state.enabled && !modeChanged)return;
@@ -97,7 +120,7 @@ window.addEventListener('scroll',()=>{
   queued=true;
   requestAnimationFrame(()=>{
     queued=false;
-    if(tracking && !glass)updateBrowserScroll();
+    if(tracking && !glass && !androidTravel)updateBrowserScroll();
     if(!subscribed)return;
     const matched = target!==undefined && Math.abs(scrollY-target)<=2;
     target=undefined;

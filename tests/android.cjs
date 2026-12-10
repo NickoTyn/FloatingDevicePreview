@@ -56,18 +56,32 @@ app.whenReady().then(async()=>{
     expected.forEach((value,i)=>assert.ok(Math.abs(value-dimensions[i])<0.05,profile+' hardware metric '+i));
     assert.equal(dimensions[4],'none');
     assert.match(dimensions[5],/\d:\d\d/);
+    await until(()=>frame("document.querySelector('#hardware-front')?.naturalWidth>0"),'loaded phone artwork');
     const hardware=await frame(`(() => {
       const frame=document.getElementById('chassis');
-      const power=frame.querySelector('.power').getBoundingClientRect(),volume=frame.querySelector('.volume').getBoundingClientRect();
-      return {id:frame.dataset.profile,platform:frame.dataset.platform,side:power.right>frame.getBoundingClientRect().right-.5,
-        powerFirst:power.top<volume.top,visible:volume.height>0,iphoneButtons:getComputedStyle(frame.querySelector('.key')).display};
+      const image=document.getElementById('hardware-front'),face=image.getBoundingClientRect(),screen=document.getElementById('glass').getBoundingClientRect();
+      return {id:frame.dataset.profile,width:image.naturalWidth,aligned:face.left<screen.left && face.top<screen.top && face.right>screen.right && face.bottom>screen.bottom,
+        iphoneButtons:getComputedStyle(frame.querySelector('.key')).display};
     })()`);
-    assert.deepEqual(hardware,{id:profile,platform:'android',side:true,powerFirst:profile==='pixel-9',visible:true,iphoneButtons:'none'});
+    assert.deepEqual(hardware,{id:profile,width:profile==='pixel-9'?1198:524,aligned:true,iphoneButtons:'none'});
     return {cfg,win,page,frame,wc,nativeBar,bar};
   }
   const pixel=await launch('pixel-9',['chrome','full'],'chrome','Pixel 9');
   const galaxy=await launch('galaxy-s24-ultra',['chrome','samsung','full'],'samsung','SM-S928B');
   assert.notEqual(pixel.win.id,galaxy.win.id);
+  await require('./android-menu.cjs').checkAndroidMenus(pixel,galaxy,{until,api});
+  const pixelOpen=geometry(pixel.cfg), pixelCompact=geometry(pixel.cfg,true);
+  await pixel.page("document.body.style.minHeight='300vh';window.heights=[];addEventListener('resize',()=>heights.push(innerHeight));scrollTo(0,320)");
+  await until(()=>pixel.page('Math.abs(innerHeight-'+pixelCompact.contentHeight+')<=1'),'Pixel edge-to-edge scroll');
+  assert.ok(await pixel.page('heights.some(h=>h>'+String(pixelOpen.contentHeight+1)+' && h<'+String(pixelCompact.contentHeight-1)+')'),'Android toolbar passes through intermediate viewport heights');
+  const safeBottom=()=>pixel.page("document.body.style.paddingBottom='env(safe-area-inset-bottom)';parseFloat(getComputedStyle(document.body).paddingBottom)");
+  assert.equal(await safeBottom(),24);
+  assert.equal(await pixel.page("document.body.style.scrollPaddingBottom='env(safe-area-max-inset-bottom)';getComputedStyle(document.body).scrollPaddingBottom"),'24px');
+  await pixel.page('scrollTo(0,0)');
+  await until(()=>pixel.page('Math.abs(innerHeight-'+pixelOpen.contentHeight+')<=1'),'Pixel expands address bar');
+  assert.equal(await safeBottom(),0);
+  await pixel.page("document.querySelector('meta[name=viewport]').content+=',viewport-fit=cover'");
+  await until(async()=>await safeBottom()===24,'Pixel cover page draws behind system handle');
   // A native click catches an overlapping WebContentsView even if a DOM click succeeds.
   const area=screen.getPrimaryDisplay().workArea;
   galaxy.win.setPosition(area.x+Math.round(area.width*.5),area.y+45);
@@ -106,8 +120,8 @@ app.whenReady().then(async()=>{
   const landscapeHole=galaxy.nativeBar.getBounds();
   assert.ok(Math.abs(landscapeHole.width-landscapeHole.height)<=1,'Landscape camera stays round');
   const rotated=await galaxy.frame(`(() => {
-    const shell=document.querySelector('.android-shell').getBoundingClientRect(),key=document.querySelector('.side-button.power').getBoundingClientRect();
-    return [key.width>key.height,key.top<shell.top,document.querySelector('.landscape-indicators').hidden];
+    const art=document.getElementById('hardware-front').getBoundingClientRect(),glass=document.getElementById('glass').getBoundingClientRect();
+    return [art.width>art.height,art.top<glass.top && art.left<glass.left && art.right>glass.right,document.querySelector('.landscape-indicators').hidden];
   })()`);
   assert.deepEqual(rotated,[true,true,true]);
   await update({browserMode:'chrome'});

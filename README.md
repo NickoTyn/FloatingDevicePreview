@@ -4,12 +4,12 @@ Aplicație desktop pentru Windows 10/11 x64. Fiecare telefon, tabletă, laptop s
 
 ## Instalare și prima lansare
 
-1. Rulează `release/Floating-Device-Preview-Setup-1.1.0-x64.exe`. Instalarea este per utilizator și adaugă scurtături pe Desktop și în Start Menu. Instalatorul conține Electron și resursele aplicației.
+1. Rulează `release/Floating-Device-Preview-Setup-1.1.1-x64.exe`. Instalarea este per utilizator și adaugă scurtături pe Desktop și în Start Menu. Instalatorul conține Electron și resursele aplicației.
 2. Deschide **Floating Device Preview** din Start. Introdu adresa proiectului, alege un profil, finisajul și scala, apoi apasă **Launch Device**. **Launch Desktop + Mobile** deschide două ferestre.
 3. Pornește serverul proiectului prin comanda lui obișnuită. Poți porni dispozitivul și înaintea serverului. După pornirea serverului, folosește **Try again** sau Ctrl+R.
 4. Redeschide terminalul după instalare. Pentru terminalul integrat, repornește și VS Code pentru a moșteni PATH-ul actualizat.
 
-Pentru lansare fără instalare, rulează `release/Floating-Device-Preview-Portable-1.1.0-x64.exe`. Varianta portable păstrează preferințele și cookie-urile în folderul `Floating Device Preview Data` de lângă executabil. Alege un director cu drept de scriere. Poți muta acest folder împreună cu executabilul. Înregistrarea permanentă a CLI-ului și scurtăturile fac parte din installer. Executabilele distribuite local sunt nesemnate digital.
+Pentru lansare fără instalare, rulează `release/Floating-Device-Preview-Portable-1.1.1-x64.exe`. Varianta portable păstrează preferințele și cookie-urile în folderul `Floating Device Preview Data` de lângă executabil. Alege un director cu drept de scriere. Poți muta acest folder împreună cu executabilul. Înregistrarea permanentă a CLI-ului și scurtăturile fac parte din installer. Executabilele distribuite local sunt nesemnate digital.
 
 ## Actualizare automată
 
@@ -28,6 +28,10 @@ Barele se restrâng la derulare în jos și reapar la derulare în sus. Schimbar
 În **Launcher → Device profile**, alege **Google Pixel 9** sau **Samsung Galaxy S24 Ultra** și apasă **Launch Device**. Repetă pentru a ține ambele ferestre deschise pe același site. **Launch Desktop + Mobile** folosește telefonul selectat. Din meniul deschis cu click dreapta poți schimba modelul în antet sau browserul din **Android browser**.
 
 Pixel 9 pornește cu Chrome și navigare prin gesturi. Galaxy S24 Ultra pornește cu Samsung Internet, cu bara de acțiuni jos și navigarea de sistem cu trei butoane. Pe Galaxy poți selecta și Chrome. Modul **Full** ascunde barele browserului. Pentru a testa întregul ecran logic, alege **Full** și dezactivează **Show device frame**.
+
+Rama pentru Pixel 9 folosește grafica de dispozitiv din Android Studio. La prima deschidere a unui Galaxy cu ramă, aplicația preia fotografia frontală Titanium Gray din catalogul Samsung și o păstrează în cache-ul local. Dacă fotografia este indisponibilă, aplicația folosește conturul inclus, desenat după aceleași dimensiuni. [Profilul Pixel 9 din Android Studio](https://android.googlesource.com/platform/tools/adt/idea/+/ca26f0383e6cca7c3fe55ccbbe5526ba4e24d198/artwork/resources/device-art-resources/pixel_9/) · [Galeria oficială Galaxy S24 Ultra Titanium Gray](https://www.samsung.com/sec/smartphones/galaxy-s24-ultra-sm-s928/SM-S928NZTFKOD/)
+
+Pe Pixel, Chrome extinde pagina sub indicatorul de gesturi la derulare. Paginile cu `viewport-fit=cover` pot folosi zona respectivă de la încărcare. Pe Galaxy, Samsung Internet afișează bara cu șapte comenzi. Meniul, filele, istoricul și marcajele se deschid în interiorul telefonului. Pictograma Browsing Assist apare în bara Samsung, iar serviciile Galaxy AI sunt dezactivate. Pentru textul de sistem Galaxy, aplicația folosește One UI Sans sau SamsungOne dacă sunt instalate și Roboto în celelalte cazuri. [Chrome pe Android](https://developer.chrome.com/docs/css-ui/edge-to-edge) · [Ghidul barei de navigare Samsung](https://www.samsung.com/us/support/answer/ANS10012955/)
 
 Aceste profiluri reproduc configurații de afișare specifice. Dimensiunea paginii se modifică la rotire și la restrângerea barelor. Versiunea browserului, zoomul de sistem și preferințele de navigare pot schimba aspectul pe un telefon fizic. Motorul de randare al previzualizării este Chromium din Electron. [Măsurători Pixel 9](https://github.com/easyhooon/windowinsets.info/blob/main/measurements/pixel/pixel-9/testlab-2026-09-28/main-gesture.json) · [Măsurători Galaxy S24 Ultra](https://github.com/easyhooon/windowinsets.info/blob/main/measurements/galaxy-s/galaxy-s24-ultra/recapture-2026-09-28-rotation/main-gesture.json) · [Identificarea Samsung Internet](https://developer.samsung.com/browser/user-agent-string-format.html)
 

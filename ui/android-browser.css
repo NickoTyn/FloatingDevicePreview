@@ -19,11 +19,11 @@
 }
 #android-ui[data-mode="samsung"] {
   font-family: SamsungOne, "SamsungOne 400", "Android Roboto", sans-serif;
-  --ad-surface: #fafafa;
+  --ad-surface: #f6f6f6;
   --ad-ink: #242426;
   --ad-field: #f0f0f2;
   --ad-field-ink: #262628;
-  --ad-nav: #fafafa;
+  --ad-nav: #f6f6f6;
 }
 @media (prefers-color-scheme: dark) {
   #android-ui {
@@ -56,7 +56,7 @@
   display: grid;
   place-items: center;
   height: 100%;
-  flex: 0 0 44px;
+  flex: 0 0 48px;
   min-width: 0;
   cursor: pointer;
 }
@@ -87,13 +87,16 @@
 #android-top {
   top: var(--ad-status);
   height: var(--ad-top);
+  transform: translateY(calc(-1 * var(--ad-top-travel)));
+  clip-path: inset(var(--ad-top-travel) 0 0);
   background: var(--ad-top-color,var(--ad-surface));
   color: var(--ad-top-ink,var(--ad-ink));
 }
 #android-location {
   display: flex;
   align-items: center;
-  height: min(44px, 85%);
+  position: relative;
+  height: 40px;
   margin: 0 2px;
   min-width: 0;
   flex: 1;
@@ -141,14 +144,39 @@
 #android-controls {
   bottom: var(--ad-navigation);
   height: var(--ad-bottom);
+  transform: translateY(var(--ad-bottom-travel));
+  clip-path: inset(0 0 var(--ad-bottom-travel));
   justify-content: space-around;
   background: var(--ad-surface);
   color: var(--ad-ink);
-  border-top: 1px solid color-mix(in srgb,var(--ad-ink) 11%,transparent);
+  border: none;
 }
 #android-controls button { flex: 1 }
 #android-controls svg { width: 23px; height: 23px; stroke-width: 1.65 }
-#android-controls .ad-count { border-width: 1.7px; border-radius: 4px; font-size: 12px }
+#android-controls .ad-count {
+  position:relative; height:16px;min-width:16px; padding:0 2px; margin:3px 3px 0 0;
+  border-width:1.55px; border-radius:3.5px; font-size:10px; font-weight:500;
+}
+#android-controls .ad-count::after {
+  content:""; position:absolute; inset:-5px -5px 2px 2px; border:solid currentColor;
+  border-width:1.55px 1.55px 0 0; border-top-right-radius:4px;
+}
+#android-controls [aria-disabled=true] {cursor:default}
+#android-address-display {
+  position:absolute; inset:0 45px; display:flex; align-items:center; justify-content:center;
+  gap:4px; pointer-events:none; font-size:15px; font-weight:500;
+}
+#android-address-display span {overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#android-ui #android-address-display svg {flex:none;width:13px;height:13px;stroke-width:1.85}
+#android-address-display svg.insecure, #android-location:focus-within #android-address-display {display:none}
+#android-ui[data-mode=samsung] #android-location input:not(:focus) {color:transparent}
+#android-ui[data-mode=chrome] #android-location:focus-within {outline:none}
+#android-top:has(#android-url:focus)>.ad-chrome {display:none}
+#android-ui[data-mode=chrome] #android-top:has(#android-url:focus) {padding-inline:calc(6px + var(--ad-left)) calc(6px + var(--ad-right))}
+#android-ui[data-mode=chrome] #android-location button {flex-basis:40px}
+#android-ui[data-mode=chrome] #android-location svg {width:19px;height:19px}
+#android-ui[data-mode=chrome] .ad-count {box-sizing:border-box;width:20px;height:20px}
+
 #android-system-nav {
   bottom: 0;
   height: var(--ad-navigation);
@@ -156,16 +184,21 @@
   background: var(--ad-nav);
   color: var(--ad-nav-ink);
 }
-#android-system-nav[data-navigation="buttons"] button { flex: 1; max-width: 140px }
-#android-system-nav[data-navigation="buttons"] svg { width: 21px; height: 21px; stroke-width: 1.9 }
+#android-system-nav[data-navigation="buttons"][data-side="bottom"] button { flex:0 0 28% }
+#android-system-nav[data-navigation="buttons"][data-side="right"] button { flex:0 0 28% }
+#android-system-nav[data-navigation="buttons"] svg { width:20px;height:20px;stroke-width:1.6 }
+#android-system-nav[data-overlay="true"] .ad-gesture {display:none}
 #android-system-nav[data-navigation="gesture"] button, #android-system-nav[data-navigation="buttons"] .ad-gesture { display: none }
 #android-system-nav[data-navigation="gesture"] { app-region: drag }
 #android-system-nav .ad-gesture {
   width: 108px;
   height: 4px;
   border-radius: 5px;
-  background: var(--ad-nav-ink);
+  position:absolute;
+  bottom:10px;
+  background:#0009;
 }
+@media (prefers-color-scheme:dark) {#android-system-nav .ad-gesture{background:#ffffffeb}}
 #android-system-nav[data-side="right"] {
   inset: 0 0 0 auto;
   width: var(--ad-navigation-right);

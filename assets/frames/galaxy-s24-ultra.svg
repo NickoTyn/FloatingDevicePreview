@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="524" height="1073" viewBox="0 0 524 1073">
+  <title>Galaxy S24 Ultra, Titanium Gray, front</title>
+  <defs>
+    <linearGradient id="titanium" x2="1" y2="0" gradientUnits="objectBoundingBox">
+      <stop stop-color="#736c68"/><stop offset=".003" stop-color="#afa9a4"/>
+      <stop offset=".007" stop-color="#726b66"/><stop offset=".011" stop-color="#7c7570"/>
+      <stop offset=".0175" stop-color="#f8f2ed"/><stop offset=".0205" stop-color="#ccc6c3"/>
+      <stop offset=".024" stop-color="#534c46"/><stop offset=".043" stop-color="#99928b"/>
+      <stop offset=".5" stop-color="#8f8882"/><stop offset=".957" stop-color="#99928b"/>
+      <stop offset=".976" stop-color="#534c46"/><stop offset=".9795" stop-color="#ccc6c3"/>
+      <stop offset=".9825" stop-color="#f8f2ed"/><stop offset=".989" stop-color="#7c7570"/>
+      <stop offset=".993" stop-color="#726b66"/><stop offset=".997" stop-color="#afa9a4"/>
+      <stop offset="1" stop-color="#736c68"/>
+    </linearGradient>
+    <linearGradient id="crown" x1="0" y1="0" x2="0" y2="1">
+      <stop stop-color="#625b56"/><stop offset=".12" stop-color="#8d8680"/>
+      <stop offset=".37" stop-color="#a9a29e"/><stop offset=".66" stop-color="#c1bab5"/>
+      <stop offset=".86" stop-color="#a49d98"/><stop offset="1" stop-color="#635d57"/>
+    </linearGradient>
+    <linearGradient id="base" x1="0" y1="0" x2="0" y2="1">
+      <stop stop-color="#302a25"/><stop offset=".22" stop-color="#877f79"/>
+      <stop offset=".53" stop-color="#827b76"/><stop offset=".61" stop-color="#4b453f"/>
+      <stop offset=".86" stop-color="#403934"/><stop offset="1" stop-color="#211c18"/>
+    </linearGradient>
+    <linearGradient id="button" x1="0" y1="0" x2="1" y2="0">
+      <stop stop-color="#5a534d"/><stop offset=".36" stop-color="#a69e99"/>
+      <stop offset=".7" stop-color="#8f8680"/><stop offset="1" stop-color="#544c47"/>
+    </linearGradient>
+    <linearGradient id="edge" x1="0" y1="0" x2="1" y2="0">
+      <stop stop-color="#686766"/><stop offset=".38" stop-color="#393939"/>
+      <stop offset=".7" stop-color="#191919"/><stop offset="1" stop-color="#050505"/>
+    </linearGradient>
+    <mask id="aperture">
+      <rect width="524" height="1073" fill="white"/>
+      <rect x="22" y="18" width="477" height="1033" rx="3" fill="black"/>
+    </mask>
+  </defs>
+  <g mask="url(#aperture)">
+    <path d="M518 202h3c2 0 3 2 3 5v129c0 3-1 5-3 5h-3zm0 202h3c2 0 3 2 3 5v62c0 3-1 5-3 5h-3z" fill="url(#button)"/>
+    <rect x="25" y="1065" width="42" height="7.5" rx="3.5" fill="url(#base)"/>
+    <rect x=".1" y=".1" width="520.7" height="1069" rx="5.6" fill="url(#titanium)"/>
+    <path d="M5 .15h511l-5 9.5H10z" fill="url(#crown)"/>
+    <path d="M7 1068.9h507l-6-10H13z" fill="url(#base)"/>
+    <g fill="#4a423b" opacity=".6">
+      <path d="M197 .1h8l-.6 9h-7zM0 88h11v7.5H0zm510 0h11v7.5h-11z"/>
+      <path d="M105.5 1059h8l-.1 10h-8zm316.5 0h8l-.1 10h-8z"/>
+    </g>
+    <rect x="11.6" y="9.4" width="497.9" height="1050.2" rx="8" fill="#141414"/>
+    <path d="M11.5 17q0-5.5 5.5-6l1.5 4v1037l-4.8 4.7q-2.2-2.5-2.2-7z" fill="url(#edge)"/>
+    <path d="M11.5 17q0-5.5 5.5-6l1.5 4v1037l-4.8 4.7q-2.2-2.5-2.2-7z" transform="translate(521 0) scale(-1 1)" fill="url(#edge)"/>
+    <rect x="17" y="12.2" width="487" height="1045" rx="5.7" fill="#030303"/>
+    <rect x="166" y="10.1" width="189" height="2.7" rx="1.25" fill="#171717"/>
+  </g>
+</svg>

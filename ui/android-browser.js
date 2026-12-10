@@ -9,11 +9,13 @@
     tune:'<path d="M4 8h6m4 0h6M4 16h10m4 0h2"/><circle cx="12" cy="8" r="2"/><circle cx="16" cy="16" r="2"/>',
     star:'<path d="m12 2.8 2.9 5.9 6.5 1-4.7 4.5 1.1 6.5-5.8-3.1-5.8 3.1 1.1-6.5-4.7-4.5 6.5-1Z"/>',
     reload:'<path d="M20 5v5h-5M20 10a8.3 8.3 0 1 0-.6 6.1"/>',
-    back:'<path d="m12.8 4.1-8 7.9 8 7.9M5.5 12h15"/>',
-    forward:'<path d="m11.2 4.1 8 7.9-8 7.9M18.5 12h-15"/>',
-    bookmarks:'<path d="M3 4.1c3.4-.8 6.5-.3 9 1.4 2.5-1.7 5.6-2.2 9-1.4v14.8c-3.4-.8-6.5-.3-9 1.4-2.5-1.7-5.6-2.2-9-1.4ZM12 5.5v14.3"/>',
+    back:'<path d="m15.4 3.2-8.3 8.8 8.3 8.8"/>',
+    forward:'<path d="m8.6 3.2 8.3 8.8-8.3 8.8"/>',
+    bookmarks:'<path d="m9.8 2.4 2.8 5.1 5.6.9-3.2 3.3M7 17.1l-2.5 1.4.9-5.7L1.3 8.4l5.8-.9 2.7-5.1M12 14h10m-10 3.4h8m-8 3.4h6"/>',
+    assist:'<path stroke="none" fill="currentColor" d="M11 1c.8 5.4 2.4 7.8 6.2 9.5-3.8 1.7-5.4 4.1-6.2 9.5-.9-5.4-2.4-7.8-6.2-9.5C8.6 8.8 10.1 6.4 11 1ZM3.7 3.3c.4 2.1 1 3.2 2.5 4-1.5.8-2.1 1.9-2.5 4-.4-2.1-1.1-3.2-2.6-4 1.5-.8 2.2-1.9 2.6-4Zm15.5 9.1c.4 2.7 1.2 4 3.1 5.1-1.9 1.1-2.7 2.4-3.1 5.1-.6-2.7-1.3-4-3.2-5.1 1.9-1.1 2.6-2.4 3.2-5.1Z"/>',
+    lock:'<rect x="5" y="10" width="14" height="11" rx="2.4"/><path d="M8 10V7.2a4 4 0 0 1 8 0V10"/>',
     more:'<g stroke="none" fill="currentColor"><circle cx="12" cy="5.6" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="12" cy="18.4" r="1.7"/></g>',
-    menu:'<path d="M3.3 5.8h17.4M3.3 12h17.4M3.3 18.2h17.4"/>',
+    menu:'<g stroke="none" fill="currentColor"><circle cx="12" cy="4.3" r="1.45"/><circle cx="12" cy="12" r="1.45"/><circle cx="12" cy="19.7" r="1.45"/></g>',
     recents:'<path d="M5.5 4v16M12 4v16M18.5 4v16"/>',
     systemHome:'<rect x="4" y="4" width="16" height="16" rx="4.25"/>',
     systemBack:'<path d="m15.4 3.8-8.5 8.2 8.5 8.2"/>'
@@ -32,6 +34,7 @@
       '<form id="android-location" autocomplete="off">'+
         button('android-site','Site information',icon('tune'),chrome)+
         button('android-bookmark','Bookmark this page',icon('star'),samsung)+
+        '<label id="android-address-display" class="ad-samsung" for="android-url">'+icon('lock')+'<span></span></label>'+
         '<input id="android-url" type="text" inputmode="url" aria-label="Website address" spellcheck="false" autocomplete="off">'+
         button('reload','Reload page',icon('reload'),samsung)+
       '</form>'+
@@ -42,6 +45,7 @@
       button('back','Back',icon('back'))+
       button('forward','Forward',icon('forward'))+
       button('site-home','Site home',icon('home'))+
+      button('assist','Browsing assist requires a Galaxy device',icon('assist'),'aria-disabled="true"')+
       button('android-bookmarks','Bookmarks',icon('bookmarks'))+
       button('browser-windows','Open previews',tabs)+
       button('android-menu','Menu',icon('menu'))+
@@ -55,6 +59,7 @@
   document.getElementById('glass').appendChild(ui);
   const top=ui.querySelector('#android-top'),controls=ui.querySelector('#android-controls');
   const nav=ui.querySelector('#android-system-nav'),form=ui.querySelector('form'),field=ui.querySelector('input');
+  const addressDisplay=ui.querySelector('#android-address-display');
   let currentUrl,mode;
 
   function displayAddress(){
@@ -62,6 +67,8 @@
     const url=new URL(currentUrl);
     const path=url.pathname==='/'?'':url.pathname;
     field.value=mode==='chrome'?url.host+path+url.search+url.hash:url.host;
+    addressDisplay.querySelector('span').textContent=url.host;
+    addressDisplay.querySelector('svg').classList.toggle('insecure',url.protocol!=='https:');
     field.setCustomValidity('');
   }
   function updateCount(count){
@@ -83,13 +90,16 @@
     ui.hidden=!g.navigationInset && !g.navigationRight && !g.browserVisible;
     top.hidden=!g.browserTop;
     controls.hidden=mode!=='samsung' || !g.browserBottom;
-    nav.hidden=!g.navigationInset && !g.navigationRight;
+    nav.hidden=!g.navigationReserved && !g.navigationRight;
+    nav.dataset.overlay=String(Boolean(g.gestureOverlay));
     nav.dataset.side=g.navigationRight?'right':'bottom';
     nav.dataset.navigation=g.navigationStyle;
     ui.style.setProperty('--ad-status',g.statusBarInset+'px');
-    ui.style.setProperty('--ad-top',g.browserTop+'px');
-    ui.style.setProperty('--ad-bottom',g.browserBottom+'px');
-    ui.style.setProperty('--ad-navigation',g.navigationInset+'px');
+    ui.style.setProperty('--ad-top',g.browserFullTop+'px');
+    ui.style.setProperty('--ad-bottom',g.browserFullBottom+'px');
+    ui.style.setProperty('--ad-top-travel',(g.browserFullTop-g.browserTop)+'px');
+    ui.style.setProperty('--ad-bottom-travel',(g.browserFullBottom-g.browserBottom)+'px');
+    ui.style.setProperty('--ad-navigation',g.navigationReserved+'px');
     ui.style.setProperty('--ad-navigation-right',(g.navigationRight||0)+'px');
     ui.style.setProperty('--ad-left',(g.contentLeft||0)+'px');
     ui.style.setProperty('--ad-right',(g.contentRight||0)+'px');

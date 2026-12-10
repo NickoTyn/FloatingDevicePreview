@@ -1,0 +1,14 @@
+Pixel 9 device artwork
+
+The Android Open Source Project, Android Studio device art.
+Source revision ca26f0383e6cca7c3fe55ccbbe5526ba4e24d198
+https://android.googlesource.com/platform/tools/adt/idea/+/ca26f0383e6cca7c3fe55ccbbe5526ba4e24d198/artwork/resources/device-art-resources/pixel_9/
+
+pixel-9.webp is the original back.webp.
+pixel-9-camera.png is a crop from the original mask.webp.
+The Apache License, Version 2.0 is included in APACHE-LICENSE.txt.
+
+Galaxy S24 Ultra
+
+galaxy-s24-ultra.svg is an original vector drawing calibrated against Samsung's Titanium Gray front view.
+Product reference: https://www.samsung.com/sec/smartphones/galaxy-s24-ultra-sm-s928/SM-S928NZTFKOD/

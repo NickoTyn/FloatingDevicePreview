@@ -13,6 +13,7 @@ function page(id){
 }
 document.querySelectorAll('nav button').forEach(el=>el.onclick=()=>page(el.dataset.page));
 let scaleRequest=0;
+let galaxyThumbnail;
 function chooseScale(saved){
   $('auto-scale').checked=saved?.scaleMode!=='manual';
   if(saved?.scaleMode==='manual')$('scale').value=Math.round(saved.scale*100);
@@ -49,6 +50,16 @@ function preview(){
   $('browser-mode-label').hidden=$('browser-mode').hidden=p.family!=='phone';
   $('custom-fields').hidden=!custom;showScale();
   $('model').className='model '+p.family;$('model').dataset.profile=p.id;$('model').dataset.platform=p.platform;$('model').style.setProperty('--ar',w+'/'+h);$('model').style.setProperty('--metal',palette[finish]);
+  const model=$('model');
+  model.dataset.finish=finish;
+  if(p.id==='galaxy-s24-ultra' && !galaxyThumbnail){
+    galaxyThumbnail=studio.call('samsung-front').then(url=>{
+      if(url)model.style.setProperty('--samsung-front','url("'+url+'")');
+    }).catch(()=>{});
+  }
+  const standard=document.querySelector('[data-finish="graphite"].swatch');
+  standard.title=p.id==='galaxy-s24-ultra'?'Titanium Gray':p.id==='pixel-9'?'Obsidian':'Graphite';
+  standard.setAttribute('aria-label',standard.title);
   $('stage-name').textContent=p.name;$('stage-spec').textContent='Screen '+w+' × '+h+' CSS px · '+(custom?$('cd').value:p.dpr)+'×';
   document.querySelectorAll('.swatch').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.finish===finish)));
 }

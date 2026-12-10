@@ -107,7 +107,15 @@ test('Android browser chrome, OS bars and camera leave the expected native conte
       const rightNav=system && rotated && p.android.navigation==='buttons';
       assert.equal(g.navigationInset,system&&!rightNav?p.android.navigationHeight:0);
       assert.equal(g.navigationRight,rightNav?p.android.navigationHeight:0);
-      assert.equal(compact.contentHeight-g.contentHeight,g.browserTop+g.browserBottom);
+      assert.equal(compact.contentHeight-g.contentHeight,g.browserTop+g.browserBottom+g.navigationReserved-compact.navigationReserved);
+      if(mode==='chrome' && p.android.navigation==='gesture'){
+        const partial=geometry(c,false,false,.5);
+        assert.equal(partial.browserTop,g.browserFullTop/2);
+        assert.equal(partial.safeArea.bottom,g.navigationInset/2);
+        assert.equal(cover.navigationReserved,0);
+        assert.equal(cover.safeArea.bottomMax,g.navigationInset);
+        assert.equal(compact.gestureOverlay,true);
+      }
       assert.equal(g.browserBottom,mode==='samsung'?52:0);
       assert.equal(g.browserTop,mode==='full'?0:rotated?48:56);
       assert.equal(g.safeArea.left,0);

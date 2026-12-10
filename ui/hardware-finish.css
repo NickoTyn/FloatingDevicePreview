@@ -1,0 +1,4 @@
+[data-finish="silver"] { --finish-filter:grayscale(.85) brightness(1.38) }
+[data-finish="blue"] { --finish-filter:sepia(.7) saturate(1.6) hue-rotate(166deg) }
+[data-finish="copper"] { --finish-filter:sepia(.75) saturate(1.85) hue-rotate(339deg) }
+[data-finish="sage"] { --finish-filter:sepia(.55) saturate(1.3) hue-rotate(55deg) }

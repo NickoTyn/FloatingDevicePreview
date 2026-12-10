@@ -4,6 +4,8 @@ import {browserNames, automaticScale, defaultAutoMinHeight, fitPosition, geometr
 import {siteView, emulate, setViewport} from './rendering';
 import {LiveReload} from './live-reload';
 import {SafariToolbar} from './safari';
+import {dismissAndroidMenu} from './android-menu';
+import {samsungFront} from './samsung-art';
 export const ui = (file:string) => join(__dirname,'..','ui',file);
 export const localPrefs={contextIsolation:true,sandbox:true,nodeIntegration:false,webviewTag:false,preload:join(__dirname,'bridge.js')};
 export function lockLocal(wc:WebContents) {
@@ -39,11 +41,18 @@ export class Device {
   private loaded=false;
   private collapsed=false;
   private viewportCover=false;
+  private androidProgress=0;
+  private resizePending=false;
+  private gestureHandle?:View;
+  private gestureToneTimer?:NodeJS.Timeout;
+  private gestureSample=0;
+  private gestureLight=false;
+  private requestedSamsungArt=false;
   private browserLayoutKey='';
-  private dimensions(){return geometry(this.config,this.collapsed,this.viewportCover);}
+  private dimensions(){return geometry(this.config,this.collapsed,this.viewportCover,this.androidProgress);}
   private trackBrowser(){
     const g=this.dimensions();
-    this.page.webContents.send('browser-track',{enabled:g.browserVisible || (g.platform==='android' && this.config.framed),collapsed:this.collapsed,glass:g.browserMode==='safari'});
+    this.page.webContents.send('browser-track',{enabled:g.browserVisible || (g.platform==='android' && this.config.framed),collapsed:this.collapsed,glass:g.browserMode==='safari',androidTravel:g.browserFullTop,progress:this.androidProgress});
   }
   constructor(public config:DeviceConfig,readonly changed:()=>void,readonly committed:(url:string)=>void,readonly popup:(url:string)=>void, public autoMinHeight=defaultAutoMinHeight,autoReload=true) {
     const g=geometry(config);
@@ -70,7 +79,7 @@ export class Device {
       this.paintSystemBar();
       this.paintFrame();
     });
-    wc.on('did-start-navigation',(_e,_url,inPlace,main)=>{if(main&&!inPlace){this.themeColor=null;this.moveSafari(0);this.setBrowserState(false,false);if(/^https?:/.test(_url))this.config.url=_url;this.status='Connecting';this.message='';this.paint();}});
+    wc.on('did-start-navigation',(_e,_url,inPlace,main)=>{if(main&&!inPlace){this.themeColor=null;this.moveAndroidControls(0);this.moveSafari(0);this.setBrowserState(false,false);if(/^https?:/.test(_url))this.config.url=_url;this.status='Connecting';this.message='';this.paint();}});
     wc.on('did-fail-load',(_e,code,desc,url,main)=>{if(main && code!==-3 && url===this.config.url) this.failed(desc);});
     wc.on('render-process-gone',(_e,details)=>this.failed(details.reason));
     wc.on('did-finish-load',()=>{if(/^https?:/.test(wc.getURL()) && this.status!=='Offline'){this.status='Live';this.pageArea.setVisible(true);this.paint();}});
@@ -82,7 +91,7 @@ export class Device {
     }catch{}};
     wc.on('did-navigate',(_e,url)=>navigate(url));
     wc.on('did-navigate-in-page',(_e,url,main)=>{if(main) navigate(url);});
-    this.win.on('closed',()=>{this.safari?.close();for(const v of [this.page,this.island]) if(!v.webContents.isDestroyed()) v.webContents.close();});
+    this.win.on('closed',()=>{clearTimeout(this.gestureToneTimer);this.safari?.close();for(const v of [this.page,this.island]) if(!v.webContents.isDestroyed()) v.webContents.close();});
     let interactiveMove=false;
     const commitPosition=()=>{
       const [x,y]=this.win.getPosition();
@@ -120,14 +129,24 @@ export class Device {
       platform:g.platform,profileId:g.profileId,portrait:!this.config.rotated,width:g.w,inset:g.statusBarInset,
       radius:g.radius,scale:this.config.scale,island:g.cutout,framed:this.config.framed,
       background:g.platform==='android' && g.browserVisible
-        ? (g.browserMode==='samsung'?(nativeTheme.shouldUseDarkColors?'#17171a':'#fafafa'):(this.themeColor??(nativeTheme.shouldUseDarkColors?'#202124':'#eff2fa')))
+        ? (g.browserMode==='samsung'?(nativeTheme.shouldUseDarkColors?'#17171a':'#f6f6f6'):(this.themeColor??(nativeTheme.shouldUseDarkColors?'#202124':'#eff2fa')))
         : g.browserMode==='chrome'?(nativeTheme.shouldUseDarkColors?'#202124':'#ffffff'):this.status==='Offline'?'#171e31':(this.themeColor??'#ffffff')
     });
   }
   private paintFrame(){
     if(!this.loaded||this.win.isDestroyed())return;
     const history=this.page.webContents.navigationHistory;
-    const state={config:this.config,g:this.dimensions(),theme:this.themeColor,back:history.canGoBack(),forward:history.canGoForward(),tabCount:Math.max(1,this.lastTabCount)};
+    if(this.config.profile==='galaxy-s24-ultra' && this.config.framed && !this.requestedSamsungArt){
+      this.requestedSamsungArt=true;
+      void samsungFront().then(({cameraUrl,...skin})=>{
+        if(this.win.isDestroyed())return;
+        this.win.webContents.send('hardware-skin',skin);
+        this.island.webContents.send('hardware-skin',{cameraUrl});
+      }).catch(()=>{/* The bundled frame is available offline. */});
+    }
+    const dimensions=this.dimensions();
+    this.fitGestureHandle(dimensions);
+    const state={config:this.config,g:dimensions,theme:this.themeColor,back:history.canGoBack(),forward:history.canGoForward(),tabCount:Math.max(1,this.lastTabCount)};
     this.win.webContents.send('frame',{...state,status:this.status,message:this.message});
     if(state.g.browserMode==='safari'){
       this.safari??=new SafariToolbar(this.win,this.page.webContents,()=>{
@@ -162,6 +181,42 @@ export class Device {
     this.glassClip.setBorderRadius(g.scaledRadius);
     this.page.setBounds(g.content);
   }
+  private fitGestureHandle(g:ReturnType<typeof geometry>){
+    clearTimeout(this.gestureToneTimer);
+    const sample=++this.gestureSample;
+    if(!g.gestureOverlay || this.status!=='Live'){this.gestureHandle?.setVisible(false);return;}
+    const px=(value:number)=>Math.round(value*this.config.scale);
+    if(!this.gestureHandle){
+      this.gestureHandle=new View();
+      this.win.contentView.addChildView(this.gestureHandle);
+    }
+    const handle=this.gestureHandle, width=px(108), height=Math.max(1,px(4));
+    handle.setBounds({x:g.screen.x+Math.round((g.screen.width-width)/2),y:g.screen.y+px(g.h-14),width,height});
+    handle.setBorderRadius(Math.max(1,Math.round(height/2)));
+    handle.setBackgroundColor(this.gestureLight?'#ebffffff':'#99000000');
+    handle.setVisible(true);
+    // Sample the guest alone so the handle cannot influence its own contrast.
+    this.gestureToneTimer=setTimeout(async()=>{
+      try{
+        const bounds=this.page.getBounds();
+        const strip=await this.page.webContents.capturePage({x:Math.max(0,Math.round((bounds.width-width)/2)),y:Math.max(0,Math.min(bounds.height-1,px(g.h-12)-g.content.y)),width:Math.min(width,bounds.width),height:1});
+        if(sample!==this.gestureSample || strip.isEmpty() || this.win.isDestroyed())return;
+        const [blue,green,red]=strip.resize({width:1,height:1}).toBitmap();
+        this.gestureLight=.2126*red+.7152*green+.0722*blue<145;
+        handle.setBackgroundColor(this.gestureLight?'#ebffffff':'#99000000');
+      }catch{ /* Navigation or closing the window can invalidate a pending capture. */ }
+    },120);
+  }
+  refreshGestureTone(){
+    if(!this.loaded || this.win.isDestroyed())return;
+    const g=this.dimensions();
+    if(g.gestureOverlay)this.fitGestureHandle(g);
+  }
+  moveAndroidControls(progress:number){
+    if(!this.loaded || this.win.isDestroyed() || progress===this.androidProgress || !this.dimensions().browserFullTop)return;
+    this.androidProgress=progress;
+    this.resizeBrowser();
+  }
   setBrowserState(collapsed:boolean,viewportCover=this.viewportCover){
     if(!this.loaded || this.win.isDestroyed())return;
     const current=this.dimensions();
@@ -174,7 +229,13 @@ export class Device {
     this.collapsed=collapsed;
     this.viewportCover=viewportCover;
     if(this.config.browserMode==='safari' && !coverChanged){this.paintFrame();return;}
+    this.resizeBrowser();
+  }
+  private resizeBrowser(){
+    if(this.resizePending)return;
+    this.resizePending=true;
     const resize=async()=>{
+      this.resizePending=false;
       if(this.win.isDestroyed())return;
       const g=this.dimensions();
       this.fitPage(g);
@@ -190,10 +251,11 @@ export class Device {
     this.changed();
   }
   layout(){
+    dismissAndroidMenu(this);
     const job=async()=>{
       if(this.win.isDestroyed())return;
       const c={...this.config}, key=[c.profile,c.browserMode,c.rotated].join('/');
-      if(key!==this.browserLayoutKey){this.collapsed=false;this.browserLayoutKey=key;}
+      if(key!==this.browserLayoutKey){this.collapsed=false;this.androidProgress=0;this.browserLayoutKey=key;}
       const g=this.dimensions();
       this.win.setContentSize(g.windowWidth,g.windowHeight);
       this.win.setAlwaysOnTop(c.top,'floating');
