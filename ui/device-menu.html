@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Device menu</title><link rel="stylesheet" href="device-menu.css"></head>
+<body><main id="panel" role="menu" aria-label="Device menu">
+  <section id="home">
+    <header class="identity">
+      <div id="profile-art" class="device-art" aria-hidden="true"><span class="outline"></span></div>
+      <div class="identity-text">
+        <button id="profile" class="device-name" data-pane="profile" role="menuitem" aria-haspopup="menu" aria-controls="choices" aria-expanded="false" aria-label="Change device"><strong id="name"></strong><i data-icon="next"></i></button>
+        <button id="url" class="url" data-command="url" role="menuitem" aria-label="Change URL"><span id="host"></span><i data-icon="edit"></i></button>
+      </div>
+    </header>
+    <div class="contents">
+      <div class="quick" role="group" aria-label="Navigation">
+        <button data-command="back" role="menuitem" title="Go back"><i data-icon="back"></i>Back</button>
+        <button data-command="forward" role="menuitem" title="Go forward"><i data-icon="forward"></i>Forward</button>
+        <button data-command="reload" role="menuitem" title="Reload (Ctrl+R)"><i data-icon="reload"></i>Reload</button>
+        <button data-command="hard" role="menuitem" title="Hard reload (Ctrl+Shift+R)"><i data-icon="sync"></i>Hard reload</button>
+      </div>
+      <button class="row" data-command="auto-reload" role="menuitemcheckbox"><i data-icon="bolt"></i><span>Auto reload</span><b class="switch"></b></button>
+      <hr>
+      <button class="row" id="browser" data-pane="browser" role="menuitem" aria-haspopup="menu" aria-controls="choices" aria-expanded="false"><i data-icon="globe"></i><span>iPhone browser</span><small id="browser-value"></small><i class="end" data-icon="next"></i></button>
+      <button class="row" id="scale" data-pane="scale" role="menuitem" aria-haspopup="menu" aria-controls="choices" aria-expanded="false"><i data-icon="size"></i><span>Display scale</span><small id="scale-value"></small><i class="end" data-icon="next"></i></button>
+      <button class="row" data-command="rotate" role="menuitem"><i data-icon="rotate"></i><span>Rotate device</span><small id="orientation"></small></button>
+      <button class="row" data-command="top" role="menuitemcheckbox"><i data-icon="pin"></i><span>Always on top</span><b class="switch"></b></button>
+      <button class="row" data-command="frame" role="menuitemcheckbox"><i data-icon="frame"></i><span>Show device frame</span><b class="switch"></b></button>
+      <hr>
+      <button class="row" data-command="screenshot" role="menuitem"><i data-icon="camera"></i><span>Screenshot…</span><kbd>Ctrl+Shift+S</kbd></button>
+      <button class="row" data-command="tools" role="menuitem"><i data-icon="code"></i><span>Developer tools</span><kbd>Ctrl+Shift+D</kbd></button>
+    </div>
+    <footer><button data-command="duplicate" role="menuitem"><i data-icon="copy"></i>Duplicate device</button><button data-command="close" class="danger" role="menuitem"><i data-icon="close"></i>Close device</button></footer>
+  </section>
+</main>
+<div id="passage" hidden></div>
+<section id="choices" role="menu" aria-label="Options" hidden><div id="options"></div></section><script src="device-menu.js"></script></body></html>

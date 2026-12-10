@@ -1,0 +1,44 @@
+appId: studio.floatingdevice.preview
+productName: Floating Device Preview
+directories:
+  output: release
+  buildResources: build
+files:
+  - dist/**/*.js
+  - '!dist/probe.js'
+  - ui/**/*
+  - assets/**/*
+  - package.json
+extraFiles:
+  - from: bin/floating-preview.exe
+    to: bin/floating-preview.exe
+  - from: cli/user-path.ps1
+    to: bin/user-path.ps1
+  - from: README.md
+    to: README.md
+asar: true
+npmRebuild: false
+electronFuses:
+  runAsNode: false
+  enableNodeOptionsEnvironmentVariable: false
+  enableNodeCliInspectArguments: false
+  enableEmbeddedAsarIntegrityValidation: true
+  onlyLoadAppFromAsar: true
+win:
+  icon: assets/studio.ico
+  target:
+    - nsis
+    - portable
+nsis:
+  oneClick: true
+  perMachine: false
+  createDesktopShortcut: always
+  createStartMenuShortcut: true
+  runAfterFinish: false
+  shortcutName: Floating Device Preview
+  include: build/installer.nsh
+  artifactName: Floating-Device-Preview-Setup-${version}-x64.exe
+portable:
+  useZip: true
+  unpackDirName: true
+  artifactName: Floating-Device-Preview-Portable-${version}-x64.exe

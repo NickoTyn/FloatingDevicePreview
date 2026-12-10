@@ -1,0 +1,21 @@
+const $=id=>document.getElementById(id);
+studio.on('frame',({config:c,g,status,message,theme,back,forward})=>{
+  const shell=$('chassis'), glass=$('glass'), metal={graphite:'#51525a',silver:'#c4c6cf',blue:'#657995',copper:'#ba7755',sage:'#9da99c'};
+  shell.className=[g.family,c.rotated?'landscape':'',c.framed?'':'bare'].join(' ');
+  Object.assign(shell.style,{left:g.side*c.scale+'px',top:g.above*c.scale+'px',width:g.w+2*g.rim+'px',height:g.h+2*g.rim+'px',transform:'scale('+c.scale+')'});
+  shell.style.setProperty('--outer',g.radius+g.rim+'px');shell.style.setProperty('--metal',metal[c.color]);
+  Object.assign(glass.style,{left:g.rim+'px',top:g.rim+'px',width:g.w+'px',height:g.h+'px',borderRadius:g.radius+'px'});
+  glass.classList.toggle('placeholder',status!=='Live');
+  glass.classList.toggle('in-browser',g.browserVisible);
+  $('glass').querySelector('.state').hidden=status==='Live';
+  renderBrowserUI(c,g,theme,back,forward);
+  const grips=$('frame-grips').style;
+  grips.setProperty('--top',g.screen.y+'px');
+  grips.setProperty('--left',g.screen.x+'px');
+  grips.setProperty('--width',g.screen.width+'px');
+  grips.setProperty('--height',g.screen.height+'px');
+  $('headline').textContent=status==='Offline'?'Server unavailable':'Connecting…';
+  $('address').textContent=c.url;$('reason').textContent=message;
+  $('retry').hidden=status!=='Offline';
+});
+$('retry').onclick=()=>studio.call('reload');

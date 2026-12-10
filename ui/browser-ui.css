@@ -1,0 +1,98 @@
+@font-face {
+  font-family: "Preview Inter";
+  src: url("../assets/fonts/InterVariable.woff2") format("woff2");
+  font-weight: 100 900;
+}
+#browser-ui[hidden], #glass .state[hidden], #browser-ui [hidden] { display: none !important }
+#glass.in-browser:not(.placeholder) { background:var(--browser-surface,#fff) }
+#browser-ui {
+  position:absolute; inset:0; pointer-events:none; user-select:none;
+  font: 400 16px/1.2 "SF Pro Text","SF Pro","Preview Inter","Segoe UI",sans-serif;
+  --paper:#fff; --ink:#151619; --muted:#646770; --field:#eff0f4;
+  color:var(--ink);
+}
+#browser-ui .icon-library { position:absolute; width:0; height:0; overflow:hidden }
+#browser-ui button, #browser-ui input { font:inherit; color:inherit; border:0; margin:0; background:transparent }
+#browser-ui button { display:grid; place-items:center; padding:0; cursor:pointer }
+#browser-ui button:disabled { opacity:.29; cursor:default }
+#browser-ui button:focus-visible { outline:2px solid #278aff; outline-offset:-3px; border-radius:12px }
+#browser-ui button svg { width:22px; height:22px; fill:none; stroke:currentColor; stroke-width:1.9; stroke-linecap:round; stroke-linejoin:round }
+#browser-ui .address-row, #browser-ui .chrome-tools {
+  position:absolute; left:0; right:0; display:flex; align-items:center;
+  pointer-events:auto; app-region:no-drag; box-sizing:border-box;
+}
+#browser-ui #location { display:flex; align-items:center; min-width:0; flex:1; margin:0; overflow:hidden }
+#browser-ui #location > button { flex:0 0 38px; height:100% }
+#browser-ui #browser-url { flex:1; min-width:0; width:0; height:100%; outline:none }
+#browser-ui #browser-url:not(:focus) { text-overflow:ellipsis; text-align:center; font-weight:500; letter-spacing:-.35px; cursor:text }
+#browser-ui #browser-url { user-select:text; padding:0 5px }
+.safari-control { margin:0; overflow:hidden; background:transparent }
+.safari-control *, .safari-control *::before { box-sizing:border-box }
+#browser-ui.safari {
+  --wash:rgba(251,251,255,.42); --gleam:#ffffff87; --edge:#22273538;
+  --shine:#ffffffbf; --ink:#151619;
+}
+#browser-ui.safari .address-row {
+  inset:var(--rim,2px); height:auto; overflow:hidden; border-radius:999px;
+  pointer-events:auto;
+  background:linear-gradient(145deg,#ffffff22 0%,transparent 42%,#ffffff0d 72%,#ffffff24),var(--wash);
+  box-shadow:0 1px 3px #10141d35,0 0 2px #10141d1c,inset 0 0 0 .65px var(--edge),inset 0 1.6px 1px var(--shine),
+    inset 1.4px 0 2px var(--gleam),inset -1px -1.6px 1.6px var(--gleam);
+}
+#browser-ui.safari #location { height:100%; padding:0 5px }
+#browser-ui.safari button:active:not(:disabled) { background:#82869125; border-radius:99px }
+#browser-ui.safari .safari-side { width:100%; height:100% }
+#browser-ui.safari .safari-side:disabled { opacity:.42 }
+#browser-ui.safari:not([data-part="address"]) #location,
+#browser-ui.safari:not([data-part="back"]) .safari-back,
+#browser-ui.safari:not([data-part="more"]) .safari-side:last-child,
+#browser-ui.safari .chrome-tools, #browser-ui.safari .chrome-tool, #browser-ui.safari .home-line,
+#browser-ui.chrome .safari-tool, #browser-ui.chrome .safari-side { display:none !important }
+#browser-ui.safari { --collapse:0; --tools:1; --light-x:28%; --light-y:0% }
+#browser-ui.safari #location { padding:0 calc(5px + 7px * var(--collapse)) }
+#browser-ui.safari #browser-url { font-size:calc(16px - 3px * var(--collapse)) }
+#browser-ui.safari #location > .safari-tool {
+  flex:0 0 calc(38px * var(--tools)); opacity:var(--tools); min-width:0; overflow:hidden;
+}
+#browser-ui.safari .safari-tool svg { transform:scale(calc(.72 + .28 * var(--tools))) }
+#browser-ui.safari .safari-side svg {
+  opacity:var(--tools); transform:scale(calc(.65 + .35 * var(--tools)));
+}
+#browser-ui.safari .address-row::before {
+  content:""; position:absolute; inset:0; pointer-events:none; border-radius:inherit;
+  background:radial-gradient(ellipse at var(--light-x) var(--light-y),#ffffffc0 0%,#ffffff35 33%,transparent 69%);
+  opacity:.16; transition:opacity 180ms ease-out;
+}
+#browser-ui.safari.pressed .address-row::before { opacity:.64; transition-duration:65ms }
+#browser-ui.safari .address-row > * { position:relative }
+#browser-ui.safari.pressed .safari-side svg { transform:scale(.91) }
+@media (prefers-reduced-transparency:reduce) {
+  #browser-ui.safari .address-row { background:var(--paper); }
+}
+#browser-ui.chrome .address-row { top:var(--status-height); height:var(--browser-top); background:var(--paper); padding:3px 9px 5px }
+#browser-ui.chrome #location { height:100%; border-radius:24px; background:var(--field); padding:0 4px }
+#browser-ui.chrome #browser-url { color:var(--ink) }
+#browser-ui.chrome .chrome-tool { color:var(--muted) }
+#browser-ui.chrome .chrome-tools {
+  bottom:0; height:var(--browser-bottom); padding:0 13px 33px;
+  justify-content:space-between; background:var(--paper); border-top:1px solid color-mix(in srgb,var(--ink) 13%,transparent);
+}
+#browser-ui .chrome-tools button { width:43px; height:44px }
+#browser-ui .chrome-tools .new-tab svg { width:30px; height:30px; padding:5px; background:var(--field); border-radius:50% }
+#browser-ui .tab-counter { border:2px solid currentColor; border-radius:5px; font-size:11px; font-weight:650; width:19px; height:19px; display:grid; place-items:center }
+#browser-ui.chrome .home-line { position:absolute; width:134px; height:5px; bottom:8px; left:50%; transform:translateX(-50%); background:var(--ink); border-radius:4px }
+#browser-ui.chrome.compact .chrome-tools, #browser-ui.chrome.compact .chrome-tool, #browser-ui.chrome.compact .home-line { display:none!important }
+#browser-ui.chrome.compact .address-row { padding:0 20px 2px }
+#browser-ui.chrome.compact #location { background:transparent }
+#browser-ui.chrome.compact #browser-url { font-size:12px }
+#browser-ui.chrome.landscape .address-row { top:0; bottom:auto; height:var(--browser-top); padding:6px 70px }
+#browser-ui.chrome.landscape .chrome-tools { padding:0; border:0 }
+#browser-ui.chrome.landscape .chrome-tools button { display:none }
+#browser-ui.chrome.landscape.compact .address-row { display:none }
+@media (prefers-color-scheme:dark) {
+  #browser-ui { --paper:#202124; --ink:#f2f2f5; --muted:#c5c6cc; --field:#34363b }
+  #glass { --browser-default:#202124 }
+  #browser-ui.safari:not([data-tone="light"]) { --wash:rgba(32,34,41,.52); --edge:#00000044; --gleam:#e2e8ff48; --shine:#ffffff7a; --ink:#fafafa }
+}
+#browser-ui.safari[data-tone="light"] { --paper:#fff; --ink:#191a1d }
+#browser-ui.safari[data-tone="dark"] { --wash:rgba(32,34,41,.52); --edge:#00000044; --gleam:#e2e8ff48; --shine:#ffffff7a; --ink:#fafafa }

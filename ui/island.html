@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'">
+  <link rel="stylesheet" href="system-bar.css">
+</head>
+<body>
+  <div id="surface" hidden>
+    <div id="indicators" aria-label="Status bar">
+      <time id="clock"></time>
+      <div class="radios" aria-hidden="true">
+        <svg class="signal" viewBox="0 0 20 13" fill="currentColor">
+          <rect y="8" width="3.6" height="5" rx="1"/>
+          <rect x="5.35" y="5.4" width="3.6" height="7.6" rx="1"/>
+          <rect x="10.7" y="2.7" width="3.6" height="10.3" rx="1"/>
+          <rect x="16.05" width="3.6" height="13" rx="1"/>
+        </svg>
+        <svg class="wifi" viewBox="0 0 18 13" fill="currentColor">
+          <path d="M.3 3.65a13 13 0 0 1 17.4 0q.25.24 0 .51l-1.42 1.47q-.22.24-.49.01a10.25 10.25 0 0 0-13.58 0q-.26.23-.5-.01L.3 4.16q-.23-.28 0-.51Z"/>
+          <path d="M3.55 7a8.32 8.32 0 0 1 10.9 0q.26.24 0 .49l-1.44 1.48q-.22.22-.48.02a5.55 5.55 0 0 0-7.06 0q-.26.2-.48-.02L3.55 7.5q-.24-.25 0-.5Z"/>
+          <path d="M6.77 10.32a3.58 3.58 0 0 1 4.46 0q.22.19.02.42l-1.9 1.99q-.36.4-.71 0l-1.9-1.99q-.2-.23.03-.42Z"/>
+        </svg>
+        <svg class="battery" viewBox="0 0 28 14" fill="currentColor">
+          <rect x=".55" y=".7" width="24.35" height="12.6" rx="3.9" fill="none" stroke="currentColor" opacity=".38"/>
+          <rect x="2.05" y="2.2" width="21.35" height="9.6" rx="2.4"/>
+          <path d="M26.15 4.6c1.13.26 1.7 1.16 1.7 2.4s-.57 2.14-1.7 2.4Z" opacity=".45"/>
+        </svg>
+      </div>
+    </div>
+    <div class="pill" aria-label="Dynamic Island"></div>
+  </div>
+  <script src="system-bar.js"></script>
+  <!-- Windows handles the context menu on this native drag surface. -->
+</body>
+</html>

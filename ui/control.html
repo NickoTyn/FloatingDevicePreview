@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:"><link rel="icon" href="../assets/studio.png"><link rel="stylesheet" href="control.css"><title>Floating Device Preview</title></head>
+<body><header><img src="../assets/studio.png" alt="">Floating Device Preview</header>
+<div class="app"><aside><div class="rail-brand"><span class="brand-mark">◧</span> Studio</div>
+<nav aria-label="Workspace"><button data-page="launch" aria-current="page"><i class="nav-ico launch-ico"></i>Launcher</button><button data-page="library"><i class="nav-ico library-ico"></i>Library</button><button data-page="settings"><i class="nav-ico settings-ico"></i>Settings</button></nav>
+<div class="engine"><i></i>Chromium renderer</div></aside>
+<main><section id="launch" class="view">
+<div class="heading"><div><p class="eyebrow">Workspace</p><h1>Device launcher</h1></div><button id="tray" class="quiet" title="Hide Control Center in the system tray">Hide to tray <span>↘</span></button></div>
+<div class="launch-grid"><form id="launch-form" class="panel">
+<label for="url">Project URL</label><div class="url-wrap"><span aria-hidden="true">↗</span><input id="url" required spellcheck="false" list="history" placeholder="http://localhost:3000" autocomplete="off"></div><datalist id="history"></datalist>
+<label for="profile">Device profile</label><select id="profile"></select>
+<label id="browser-mode-label" for="browser-mode">iPhone browser</label><select id="browser-mode"><option value="full">Full</option><option value="safari">Safari</option><option value="chrome">Chrome</option></select>
+<div id="custom-fields" class="dimensions" hidden><label>Width<input id="cw" type="number" min="240" max="3840" value="1280"></label><label>Height<input id="ch" type="number" min="240" max="3840" value="800"></label><label>DPR<input id="cd" type="number" min="1" max="4" step=".25" value="1"></label></div>
+<div class="range-head"><label for="scale">Window scale</label><output id="scale-value"></output></div><input id="scale" type="range" min="20" max="150" step="1"><label class="toggle"><span>Automatic display scaling</span><input id="auto-scale" type="checkbox" checked></label>
+<div class="finish"><span>Frame finish</span><div id="swatches" role="group" aria-label="Frame finish"></div></div>
+<label class="toggle"><span>Always on top</span><input id="top" type="checkbox" checked></label>
+<div class="actions"><button id="launch-btn" class="primary" type="submit">Launch Device <span>↗</span></button><button id="both" type="button">Launch Desktop + Mobile</button></div><button id="cancel-edit" type="button" class="link" hidden>Cancel editing</button>
+</form>
+<div class="stage" role="img" aria-label="Selected device illustration"><div id="model" class="model phone"><div class="mini-screen"><i class="isle"></i><div class="ribbon r1"></div><div class="ribbon r2"></div><div class="ribbon r3"></div></div><b></b></div><div class="stage-caption"><strong id="stage-name"></strong><small id="stage-spec"></small></div></div></div>
+<div class="section-title"><h2>Active devices <span id="count"></span></h2><button class="link" id="save-layout">Save layout</button></div><div id="active"></div>
+</section>
+<section id="library" class="view" hidden><p class="eyebrow">Workspace</p><h1>Library</h1><div class="section-title"><h2>Favorite projects</h2><button id="add-favorite">Add project</button></div><div id="favorites"></div><div class="section-title"><h2>Saved layouts</h2></div><div id="layouts"></div><div class="section-title"><h2>Recent addresses</h2><button class="link" id="clear-history">Clear history</button></div><div id="recent"></div></section>
+<section id="settings" class="view" hidden><p class="eyebrow">Workspace</p><h1>Settings</h1><div class="section-title"><h2>Appearance</h2></div><div class="setting-row"><label for="theme">Color theme</label><select id="theme"><option value="system">Windows preference</option><option value="dark">Dark</option><option value="light">Light</option></select></div>
+<div class="setting-row"><label for="auto-min-height">Minimum automatic window height<small>Windows logical pixels. Use 0 for DPI scaling alone.</small></label><input id="auto-min-height" type="number" min="0" max="4320" step="1" required></div>
+<div class="section-title"><h2>Session</h2></div>
+<label class="setting-row toggle"><span>Auto reload<small>Show saved changes across open previews as soon as the server serves them.</small></span><input id="auto-reload" type="checkbox"></label>
+<label class="setting-row toggle"><span>Sync navigation<small>Open the same address across active devices.</small></span><input id="nav-sync" type="checkbox"></label>
+<label class="setting-row toggle"><span>Sync page scrolling<small>Match vertical progress across different viewport heights.</small></span><input id="scroll-sync" type="checkbox"></label>
+<label class="setting-row toggle"><span>Restore open devices<small>Reopen your windows when starting Control Center.</small></span><input id="restore" type="checkbox"></label></section>
+</main></div>
+<dialog id="prompt"><form id="prompt-form"><h2 id="prompt-title"></h2><label for="answer" id="prompt-label">Name</label><input id="answer" required maxlength="80"><label id="project-url-label" for="project-url" hidden>Project URL</label><input id="project-url" hidden><div class="buttons"><button type="button" id="dismiss">Cancel</button><button type="submit" class="primary">Save</button></div></form></dialog>
+<div id="notice" role="status" hidden></div><script src="control.js"></script></body></html>

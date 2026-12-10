@@ -1,0 +1,10 @@
+node_modules/
+dist/
+release/
+test-output/
+/bin/floating-preview.exe
+/VERIFICARE.md
+Floating Device Preview Data/
+.env
+.env.*
+!.env.example
