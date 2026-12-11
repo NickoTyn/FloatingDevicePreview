@@ -15,13 +15,13 @@ const log=(...args:unknown[])=>appendFileSync(join(resultDir,'probe.log'),args.m
 setTimeout(()=>{log('Timeout');app.exit(2);},35000).unref();
 process.on('uncaughtException',e=>{log(e.stack);app.exit(1);});
 app.whenReady().then(async()=>{
-ipcMain.handle("studio",()=>{});log("ready");const server=createServer((_req,res)=>{res.setHeader('content-type','text/html');res.setHeader('Content-Security-Policy',"default-src 'none';style-src 'unsafe-inline'");res.end('<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#f5eee7"><body style="margin:0;background:#ed325a;height:200vh"><header style="position:fixed;inset:0 0 auto;height:36px;background:#21607b;color:white;text-align:center">Livrare pentru comenzile online</header><input id="field" style="margin-top:42px">');});
+ipcMain.handle("studio",()=>{});log("ready");const server=createServer((_req,res)=>{res.setHeader('content-type','text/html');res.setHeader('Content-Security-Policy',"default-src 'none';style-src 'unsafe-inline'");res.end('<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#f5eee7"><body style="margin:0;background:#ed325a;height:200vh"><header style="position:fixed;inset:0 0 auto;height:36px;background:#21607b;color:white;text-align:center">Delivery for online orders</header><input id="field" style="margin-top:42px">');});
 try{
   await new Promise<void>(r=>server.listen(0,'127.0.0.1',r));
   const port=(server.address() as {port:number}).port;
   const area=screen.getPrimaryDisplay().workArea,x=area.x+65,y=area.y+65;
   const back=new BrowserWindow({frame:false,show:false,x:x-5,y:y-5,width:335,height:620,webPreferences:{sandbox:true}});
-  await back.loadURL('data:text/html,<body style="background:%2335c884">');back.show();
+  await back.loadURL('data:text/html,<body style="background:%2335c884">');back.setAlwaysOnTop(true,'floating');back.showInactive();
   log("backdrop visible");const d=new Device({...defaults,x,y,scaleMode:'manual',scale:.6,url:'http://127.0.0.1:'+port+'/'},()=>{},()=>{},()=>{});
   for(const [name,wc] of [['frame',d.win.webContents],['island',d.island.webContents],['page',d.page.webContents]] as const) {
     wc.on('did-finish-load',()=>log('loaded',name,wc.getURL()));
@@ -40,7 +40,7 @@ try{
   assert.deepEqual(await wc.executeJavaScript('[screen.width,screen.height]'),[402,874]);
   await wc.executeJavaScript('scrollTo(0,200)');
   assert.equal(await wc.executeJavaScript("document.querySelector('header').getBoundingClientRect().top"),0);
-  d.win.focus();await pause(400);
+  d.win.moveTop();d.win.focus();await pause(400);
   const bounds=screen.dipToScreenRect(d.win,d.win.getBounds());
   const out=join(__dirname,'..','test-output');mkdirSync(out,{recursive:true});
   const script=join(__dirname,'..','tests','capture.ps1');

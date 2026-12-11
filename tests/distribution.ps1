@@ -1,6 +1,7 @@
 param([Parameter(Mandatory)][ValidateSet('Portable','Install','Installed')][string]$Mode,[string]$Url='http://127.0.0.1:4173/')
 $ErrorActionPreference='Stop'
 $root=Split-Path -Parent $PSScriptRoot
+$version=(Get-Content -Raw -LiteralPath (Join-Path $root 'package.json') | ConvertFrom-Json).version
 Add-Type @"
 using System;
 using System.Collections.Generic;
@@ -20,13 +21,22 @@ public static class PreviewWindows {
   }
 }
 "@
+function Assert-PackagedDocumentation([string]$Directory) {
+  $files=@('README.md', 'docs\guide.md')
+  $files+=Get-ChildItem -LiteralPath (Join-Path $root 'docs\screenshots') -Filter '*.png' -File | ForEach-Object {Join-Path 'docs\screenshots' $_.Name}
+  foreach ($file in $files) {
+    $expected=Get-FileHash -LiteralPath (Join-Path $root $file)
+    $actual=Get-FileHash -LiteralPath (Join-Path $Directory $file)
+    if ($actual.Hash -ne $expected.Hash) {throw "Packaged documentation differs from the source: $file"}
+  }
+}
 function Await-Result([scriptblock]$Check,[string]$Description,[int]$Seconds=55){
   $limit=[DateTime]::UtcNow.AddSeconds($Seconds)
   do { $value=& $Check; if ($value) {return $value};Start-Sleep -Milliseconds 350 }while([DateTime]::UtcNow -lt $limit)
   throw "Timed out waiting for $Description"
 }
 if ($Mode -eq 'Portable'){
-  $exe=Join-Path $root 'release\Floating-Device-Preview-Portable-1.1.3-x64.exe'
+  $exe=Join-Path $root "release\Floating-Device-Preview-Portable-$version-x64.exe"
   $portableDir=Join-Path $env:TEMP ('fdp-portable-'+[guid]::NewGuid().ToString('N'))
   [void][IO.Directory]::CreateDirectory($portableDir)
   $testProfile=Join-Path $portableDir 'Floating Device Preview Data'
@@ -37,6 +47,7 @@ if ($Mode -eq 'Portable'){
   $child=$null
   try {
     $child=Await-Result {Get-CimInstance Win32_Process -Filter "name='Floating Device Preview.exe'" | Where-Object {$_.ParentProcessId -eq $launcher.Id -and $_.CommandLine -notmatch '--type='} | Select-Object -First 1} 'portable application'
+    Assert-PackagedDocumentation (Split-Path -Parent $child.ExecutablePath)
     $title=Await-Result {[PreviewWindows]::Titles($child.ProcessId) | Where-Object {$_ -like 'iPhone 17*'}} 'visible portable phone'
     $session=Join-Path $testProfile 'studio.json'
     $null=Await-Result {if(Test-Path -LiteralPath $session){try {(Get-Content -Raw -Encoding UTF8 $session | ConvertFrom-Json).history -contains $Url}catch{}}} 'page loaded in isolated portable session'
@@ -51,7 +62,7 @@ if ($Mode -eq 'Portable'){
   }
   return
 }
-$setup=Join-Path $root 'release\Floating-Device-Preview-Setup-1.1.3-x64.exe'
+$setup=Join-Path $root "release\Floating-Device-Preview-Setup-$version-x64.exe"
 if($Mode -eq 'Install'){
   $installer=Start-Process -FilePath $setup -ArgumentList '/S' -Wait -PassThru
   if($installer.ExitCode -ne 0){throw "Installer exit $($installer.ExitCode)"}
@@ -63,6 +74,7 @@ $cli=(Get-Command floating-preview.exe -CommandType Application).Source
 $installDir=Split-Path -Parent (Split-Path -Parent $cli)
 $installed=Join-Path $installDir 'Floating Device Preview.exe'
 if(-not (Test-Path -LiteralPath $installed) -or $userPath.Split(';') -notcontains (Split-Path -Parent $cli)){throw 'Installer did not register the CLI.'}
+Assert-PackagedDocumentation $installDir
 $desktop=Join-Path ([Environment]::GetFolderPath('DesktopDirectory')) 'Floating Device Preview.lnk'
 $start=Join-Path ([Environment]::GetFolderPath('Programs')) 'Floating Device Preview.lnk'
 $shell=New-Object -ComObject WScript.Shell

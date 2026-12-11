@@ -16,6 +16,11 @@ extraFiles:
     to: bin/user-path.ps1
   - from: README.md
     to: README.md
+  - from: docs
+    to: docs
+    filter:
+      - guide.md
+      - screenshots/*.png
 asar: true
 npmRebuild: false
 electronFuses:
