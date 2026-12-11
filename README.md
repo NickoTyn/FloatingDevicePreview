@@ -6,7 +6,7 @@ Deschide același site pe desktop și pe telefon, în ferestre independente pe W
 
 Windows 10 și 11 · x64 · Versiunea 1.1.3
 
-![Pagina demonstrativă Field Notes într-o fereastră desktop și pe Galaxy S24 Ultra. Pe desktop formularul și paleta sunt alăturate, iar pe telefon sunt așezate pe o singură coloană.](docs/screenshots/desktop-mobile.png)
+![Miez, o aplicație demonstrativă de livrare de mâncare, afișează restaurantele din București pe trei coloane pe desktop și într-o listă pe Galaxy S24 Ultra.](docs/screenshots/desktop-mobile.png)
 
 ## Prima previzualizare
 
@@ -25,7 +25,7 @@ Windows 10 și 11 · x64 · Versiunea 1.1.3
 
 | iPhone 17 · Full | Pixel 9 · Chrome | Galaxy S24 Ultra · Samsung Internet |
 | :---: | :---: | :---: |
-| <img src="docs/screenshots/iphone-17.png" width="205" alt="Pagina demo pe iPhone 17, cu Dynamic Island și modul Full"> | <img src="docs/screenshots/pixel-9.png" width="205" alt="Pagina demo pe Pixel 9, cu bara de adrese Chrome sus"> | <img src="docs/screenshots/galaxy-s24-ultra.png" width="205" alt="Pagina demo pe Galaxy S24 Ultra, cu bara Samsung Internet deasupra liniei de gesturi"> |
+| <img src="docs/screenshots/iphone-17.png" width="205" alt="Meniul Casa Basilico pe iPhone 17, cu preparate, prețuri și un produs în coș"> | <img src="docs/screenshots/pixel-9.png" width="205" alt="Restaurantele din Miez pe Pixel 9, în Chrome"> | <img src="docs/screenshots/galaxy-s24-ultra.png" width="205" alt="Miez pe Galaxy S24 Ultra, cu bara Samsung Internet deasupra liniei de gesturi"> |
 
 Pe iPhone poți alege Safari, Chrome sau Full. Pe Galaxy, **click dreapta → Compact navigation bar** schimbă cele trei butoane Android într-o linie de gesturi. Paginile sunt randate în Chromium pe Windows, inclusiv în previzualizarea interfeței Safari.
 
