@@ -69,6 +69,17 @@ app.whenReady().then(async()=>{
   const pixel=await launch('pixel-9',['chrome','full'],'chrome','Pixel 9');
   const galaxy=await launch('galaxy-s24-ultra',['chrome','samsung','full'],'samsung','SM-S928B');
   assert.notEqual(pixel.win.id,galaxy.win.id);
+  const position=pixel.win.getPosition(), documentOrigin=await pixel.page('performance.timeOrigin');
+  await api('action',{id:pixel.cfg.id,action:'menu'});
+  const devicePopup=await until(()=>deviceMenu(pixel.win),'Pixel device menu');
+  assert.equal(await devicePopup.webContents.executeJavaScript("document.getElementById('galaxy-gestures').hidden"),true);
+  await devicePopup.webContents.executeJavaScript("document.querySelector('[data-command=minimize]').click()");
+  await until(()=>pixel.win.isMinimized() && !deviceMenu(pixel.win),'only the selected device minimizes');
+  assert.equal(galaxy.win.isMinimized(),false);
+  await api('action',{id:pixel.cfg.id,action:'focus'});
+  await until(()=>!pixel.win.isMinimized() && pixel.win.isVisible(),'restore minimized preview');
+  assert.deepEqual(pixel.win.getPosition(),position);
+  assert.equal(await pixel.page('performance.timeOrigin'),documentOrigin);
   await require('./android-menu.cjs').checkAndroidMenus(pixel,galaxy,{until,api});
   const pixelOpen=geometry(pixel.cfg), pixelCompact=geometry(pixel.cfg,true);
   await pixel.page("document.body.style.minHeight='300vh';window.heights=[];addEventListener('resize',()=>heights.push(innerHeight));scrollTo(0,320)");
@@ -94,6 +105,21 @@ app.whenReady().then(async()=>{
   assert.equal(await galaxy.frame('document.activeElement.id'),'android-url');
   await galaxy.frame("document.activeElement.blur()");
   const update=config=>api('update',{id:galaxy.cfg.id,config});
+  const galaxyOrigin=await galaxy.page('performance.timeOrigin');
+  for(const enabled of [true,false]){
+    await api('action',{id:galaxy.cfg.id,action:'menu'});
+    const popup=await until(()=>deviceMenu(galaxy.win),'Galaxy navigation setting');
+    const toggle=code=>popup.webContents.executeJavaScript(code);
+    assert.equal(await toggle("document.getElementById('galaxy-gestures').getAttribute('aria-checked')"),String(!enabled));
+    await toggle("document.getElementById('galaxy-gestures').click()");
+    const layout=geometry({...galaxy.cfg,galaxyGestures:enabled});
+    await until(()=>galaxy.page('Math.abs(innerHeight-'+layout.contentHeight+')<=1'),'Galaxy navigation viewport');
+    assert.equal(await galaxy.frame("document.querySelector('#android-system-nav').dataset.navigation"),enabled?'gesture':'buttons');
+    assert.equal(await galaxy.frame("document.querySelector('#android-system-nav .ad-gesture').offsetWidth>0"),enabled);
+    assert.equal(await galaxy.frame("[...document.querySelectorAll('#android-system-nav button')].filter(button=>button.offsetWidth>0).length"),enabled?0:3);
+    assert.equal(await galaxy.frame("document.querySelector('#android-controls').hidden"),false);
+    assert.equal(await galaxy.page('performance.timeOrigin'),galaxyOrigin);
+  }
   await api('action',{id:galaxy.cfg.id,action:'menu'});
   const menu=await until(()=>deviceMenu(galaxy.win),'Galaxy menu');
   const menuJs=code=>menu.webContents.executeJavaScript(code,true);

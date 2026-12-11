@@ -93,6 +93,20 @@ test('each Android profile uses its supported browsers, logical display density 
   assert.equal(parseConfig({profile:'ipad',browserMode:'chrome'}).browserMode,'full');
 });
 
+test('Galaxy gesture navigation keeps its bottom inset in either orientation and survives session restore',()=>{
+  const base=parseSavedConfig({profile:'galaxy-s24-ultra'});
+  assert.equal(base.galaxyGestures,false);
+  for(const rotated of [false,true])for(const browserMode of ['full','samsung','chrome']){
+    const c=parseSavedConfig({...base,rotated,browserMode,galaxyGestures:true});
+    const g=geometry(c);
+    assert.equal(g.navigationStyle,'gesture');
+    assert.equal(g.navigationInset,24);assert.equal(g.navigationRight,0);
+    assert.equal(g.browserBottom,browserMode==='samsung'?52:0);
+    assert.equal(geometry(c,true).navigationReserved,browserMode==='chrome'?0:24);
+  }
+  assert.equal(geometry({...base,galaxyGestures:true,framed:false,browserMode:'full'}).navigationInset,0);
+});
+
 test('Android browser chrome, OS bars and camera leave the expected native content rectangle',()=>{
   for(const id of ['pixel-9','galaxy-s24-ultra']){
     const p=profiles.find(p=>p.id===id);

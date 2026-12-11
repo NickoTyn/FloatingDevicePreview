@@ -21,7 +21,7 @@ function present(){
   const g=geometry(c);
   popup.webContents.send('device-menu',{id,keyboard,profile,profiles,mode:c.browserMode,modes:Object.fromEntries(profile.browserModes.map(mode=>[mode,browserNames[mode]])),
     url:c.url,scales:scales(d),scale:c.scale,autoScale:c.scaleMode==='auto',orientation:g.w>=g.h?'Landscape':'Portrait',
-    top:c.top,framed:c.framed,autoReload:d.liveReload.enabled,back:h.canGoBack(),forward:h.canGoForward()});
+    galaxyGestures:c.galaxyGestures,top:c.top,framed:c.framed,autoReload:d.liveReload.enabled,back:h.canGoBack(),forward:h.canGoForward()});
 }
 function dismiss(restore=false){
   const old=active;
@@ -105,7 +105,7 @@ function shapeFlyout(s:Session,top:number,height:number){
   }
   popup.setShape(rects);
 }
-const commands=new Set(['url','back','forward','reload','hard','auto-reload','rotate','top','frame','screenshot','tools','duplicate','close']);
+const commands=new Set(['url','back','forward','reload','hard','auto-reload','galaxy-gestures','rotate','top','frame','screenshot','tools','minimize','duplicate','close']);
 export function handleDeviceMenu(action:string,v:{id?:number;height?:number;top?:number;command?:string;value?:unknown}|null){
   const s=active;
   if(!s || !v || v.id!==s.id || s.device.win.isDestroyed())return;

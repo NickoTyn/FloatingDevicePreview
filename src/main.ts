@@ -146,6 +146,7 @@ function action(d:Device,a:string,value?:unknown){
     case 'reload':case 'hard':d.reload(a==='hard');break;
     case 'back':if(h.canGoBack())h.goBack();break;
     case 'forward':if(h.canGoForward())h.goForward();break;
+    case 'galaxy-gestures':if(c.profile==='galaxy-s24-ultra')update(d,{galaxyGestures:!c.galaxyGestures});break;
     case 'rotate':update(d,{rotated:!c.rotated});break;
     case 'top':update(d,{top:!c.top});break;
     case 'frame':update(d,{framed:!c.framed});break;
@@ -156,7 +157,8 @@ function action(d:Device,a:string,value?:unknown){
     case 'duplicate':create({...c,x:(c.x??0)+28,y:(c.y??0)+24},'copy');break;
     case 'tools':if(wc.isDevToolsOpened())wc.closeDevTools();else wc.openDevTools({mode:'detach'});break;
     case 'screenshot':void saveScreenshot(d).catch(e=>dialog.showErrorBox('Screenshot',String(e)));break;
-    case 'focus':d.win.show();d.win.focus();wc.focus();break;
+    case 'minimize':d.win.minimize();break;
+    case 'focus':if(d.win.isMinimized())d.win.restore();d.win.show();d.win.focus();wc.focus();break;
     case 'close':d.win.close();break;
     default:throw Error('Unknown device command.');
   }

@@ -94,6 +94,7 @@ export class Device {
     this.win.on('closed',()=>{clearTimeout(this.gestureToneTimer);this.safari?.close();for(const v of [this.page,this.island]) if(!v.webContents.isDestroyed()) v.webContents.close();});
     let interactiveMove=false;
     const commitPosition=()=>{
+      if(this.win.isMinimized())return;
       const [x,y]=this.win.getPosition();
       if(x===this.config.x && y===this.config.y)return;
       Object.assign(this.config,{x,y});

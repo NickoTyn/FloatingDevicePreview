@@ -34,6 +34,7 @@ export const profiles: Profile[] = [
 export const colors = { graphite: '#51525a', silver: '#c4c6cf', blue: '#657995', copper: '#ba7755', sage: '#9da99c' };
 export interface DeviceConfig {
   browserMode: BrowserMode;
+  galaxyGestures: boolean;
   scaleMode: 'auto' | 'manual';
   profile: string; url: string; scale: number; top: boolean; framed: boolean; rotated: boolean;
   color: keyof typeof colors; width: number; height: number; dpr: number; x?: number; y?: number;
@@ -49,7 +50,7 @@ export function normalizeUrl(raw: unknown) {
   if (!url.hostname || url.username || url.password) throw Error('Use an address without embedded credentials.');
   return url.href;
 }
-export const defaults: DeviceConfig = { browserMode:'full', scaleMode:'auto', profile:'iphone', url:'http://localhost:3000/', scale:0.72, top:true, framed:true, rotated:false, color:'graphite', width:1280, height:800, dpr:1 };
+export const defaults: DeviceConfig = { browserMode:'full', galaxyGestures:false, scaleMode:'auto', profile:'iphone', url:'http://localhost:3000/', scale:0.72, top:true, framed:true, rotated:false, color:'graphite', width:1280, height:800, dpr:1 };
 // Resting cutout in logical screen points, shared by both orientations.
 export const iphoneIsland = {width:126, height:37, top:14} as const;
 export function geometry(c: DeviceConfig, collapsed=false, viewportCover=false, androidProgress=Number(collapsed)) {
@@ -59,6 +60,8 @@ export function geometry(c: DeviceConfig, collapsed=false, viewportCover=false, 
   if (c.rotated) [w,h] = [h,w];
   const phone = p.family === 'phone', tablet = p.family === 'tablet', laptop = p.family === 'laptop', monitor = p.family === 'monitor';
   const android=p.android;
+  const galaxyGestures=p.id==='galaxy-s24-ultra' && c.galaxyGestures;
+  const navigationStyle=galaxyGestures?'gesture':android?.navigation;
   const cutout=android?.cutout??iphoneIsland;
   const rim = !c.framed ? 0 : android ? android.rim : phone ? 12 : tablet ? 32 : laptop ? 22 : monitor ? 18 : 8;
   const side = c.framed ? laptop ? 95 : 8 : 0;
@@ -73,8 +76,8 @@ export function geometry(c: DeviceConfig, collapsed=false, viewportCover=false, 
   if(hasSystem){
     if(android){
       statusBarInset=c.rotated?(browserMode==='chrome'?android.landscapeStatusHeight:0):android.statusHeight;
-      if(c.rotated && android.navigation==='buttons')navigationRight=android.navigationHeight;
-      else navigationInset=android.navigationHeight;
+      if(c.rotated && navigationStyle==='buttons')navigationRight=android.navigationHeight;
+      else navigationInset=galaxyGestures?24:android.navigationHeight;
     }else if(!c.rotated)statusBarInset=62;
   }
   const browserFullTop=android&&browserVisible?(c.rotated?48:56):0;
@@ -100,14 +103,14 @@ export function geometry(c: DeviceConfig, collapsed=false, viewportCover=false, 
   const pageTop=statusBarInset+(browserMode==='safari'?0:browserTop);
   // Chrome's bottom chin retracts on gesture-navigation devices. Cover pages
   // opt into drawing behind the gesture handle even with the address bar open.
-  const edgeToEdge=android?.navigation==='gesture' && browserMode==='chrome';
+  const edgeToEdge=navigationStyle==='gesture' && browserMode==='chrome';
   const navigationReserved=edgeToEdge?(viewportCover?0:Math.round(navigationInset*shown)):navigationInset;
   const gestureOverlay=navigationReserved<navigationInset;
   const pageBottom=navigationReserved+(browserMode==='safari'?0:browserBottom);
   const contentHeight=h-pageTop-pageBottom;
   const safeArea={left:viewportCover?landscapeSafe:0,right:viewportCover&&!android?landscapeSafe:0,
     ...(edgeToEdge?{bottomMax:navigationInset}:{}),top:browserMode==='safari'?browserTop:0,bottom:browserMode==='safari'?browserBottom:navigationInset-navigationReserved};
-  return { family:p.family,platform:p.platform,profileId:p.id,cutout,w,h,statusBarInset,navigationStyle:android?.navigation,navigationInset,navigationRight,contentLeft,contentRight,contentHeight,contentWidth,
+  return { family:p.family,platform:p.platform,profileId:p.id,cutout,w,h,statusBarInset,navigationStyle,navigationInset,navigationRight,contentLeft,contentRight,contentHeight,contentWidth,
     safeArea,browserMode,browserTop,browserBottom,browserFullTop,browserFullBottom,navigationReserved,gestureOverlay,landscapeSafe,browserVisible,collapsed,dpr:custom?c.dpr:p.dpr,rim,side,above,below,radius,
     windowWidth:n(w+2*(side+rim)),windowHeight:n(h+2*rim+above+below),
     screen:{x,y,width:n(w),height:n(h)}, scaledRadius:n(radius),
@@ -143,8 +146,8 @@ export function parseConfig(input:unknown):DeviceConfig {
   const scaleMode='scaleMode' in input ? raw.scaleMode : 'scale' in input ? 'manual' : 'auto';
   if(scaleMode!=='auto' && scaleMode!=='manual')throw Error('Unknown scale mode.');
   if(!numeric(raw.scale,scaleMode==='auto'?Number.MIN_VALUE:.2,scaleMode==='auto'?maxAutoMinHeight/240:1.5)||!numeric(raw.width,240,3840,true)||!numeric(raw.height,240,3840,true)||!numeric(raw.dpr,1,4))throw Error('Check viewport dimensions, pixel ratio and scale.');
-  if(![raw.top,raw.rotated,raw.framed].every(v=>typeof v==='boolean'))throw Error('Invalid device options.');
-  const c:DeviceConfig={scaleMode,browserMode,profile:profile.id,url:normalizeUrl(raw.url),color:raw.color,scale:raw.scale,top:raw.top,rotated:raw.rotated,framed:raw.framed,width:raw.width,height:raw.height,dpr:raw.dpr};
+  if(![raw.top,raw.rotated,raw.framed,raw.galaxyGestures].every(v=>typeof v==='boolean'))throw Error('Invalid device options.');
+  const c:DeviceConfig={scaleMode,browserMode,galaxyGestures:raw.galaxyGestures,profile:profile.id,url:normalizeUrl(raw.url),color:raw.color,scale:raw.scale,top:raw.top,rotated:raw.rotated,framed:raw.framed,width:raw.width,height:raw.height,dpr:raw.dpr};
   if(numeric(raw.x,-100000,100000,true)&&numeric(raw.y,-100000,100000,true)){c.x=raw.x;c.y=raw.y;}
   return c;
 }

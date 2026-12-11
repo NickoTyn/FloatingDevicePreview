@@ -2,7 +2,7 @@
 const $=id=>document.getElementById(id);
 const glyphs={back:0xe72b,forward:0xe72a,reload:0xe72c,sync:0xe895,down:0xe70d,next:0xe76c,edit:0xe70f,
   bolt:0xe945,globe:0xe774,size:0xe799,rotate:0xe7ad,pin:0xe718,frame:0xe739,camera:0xe722,code:0xe943,
-  copy:0xe8c8,close:0xe8bb,check:0xe73e,phone:0xe8ea,tablet:0xe70a,laptop:0xe770,monitor:0xe7f4,custom:0xe740};
+  minimize:0xe921,copy:0xe8c8,close:0xe8bb,check:0xe73e,phone:0xe8ea,tablet:0xe70a,laptop:0xe770,monitor:0xe7f4,custom:0xe740};
 function setGlyph(el,key){el.setAttribute('aria-hidden','true');el.dataset.icon=key;el.textContent=String.fromCodePoint(glyphs[key]);}
 for(const el of document.querySelectorAll('i[data-icon]'))setGlyph(el,el.dataset.icon);
 const panel=$('panel'),choices=$('choices'),passage=$('passage');
@@ -89,6 +89,8 @@ studio.on('device-menu',async data=>{
   $('profile').setAttribute('aria-label','Change device, '+data.profile.name);
   const url=new URL(data.url);$('host').textContent=url.host+(url.pathname==='/'?'':url.pathname);
   $('url').title='Change URL · '+data.url;$('url').setAttribute('aria-label','Change URL, '+$('host').textContent);
+  $('galaxy-gestures').hidden=data.profile.id!=='galaxy-s24-ultra';
+  $('galaxy-gestures').setAttribute('aria-checked',String(data.galaxyGestures));
   $('browser').hidden=data.profile.family!=='phone';
   $('browser').querySelector('span').textContent=data.profile.platform==='android'?'Android browser':'iPhone browser';
   $('browser-value').textContent=data.modes[data.mode];
